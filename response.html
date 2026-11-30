@@ -74,8 +74,13 @@
 <body>
 <header>
   <div class="wrap top">
-    <h1>Subtracting the Machine <small>Exercice 5 — Artificial Inquiries · IHM CRUD Omeka S (vocabulaire artinq)</small></h1>
-    <div class="who" id="who"></div>
+    <h1>Subtracting the Machine <small data-i18n="subtitle">Exercice 5 — Artificial Inquiries · IHM CRUD Omeka S (vocabulaire artinq)</small></h1>
+    <div class="row">
+      <select id="lang" aria-label="Langue / Language" style="width:auto">
+        <option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option>
+      </select>
+      <div class="who" id="who"></div>
+    </div>
   </div>
 </header>
 
@@ -84,57 +89,59 @@
 
   <!-- ===================== AUTHENTIFICATION ===================== -->
   <section id="authView" class="panel" hidden>
-    <h2>Connexion</h2>
-    <label for="apiUrl">Adresse de l'API Omeka S</label>
+    <h2 data-i18n="login">Connexion</h2>
+    <label for="apiUrl" data-i18n="apiUrl">Adresse de l'API Omeka S</label>
     <input id="apiUrl" value="https://humanum-p8.fr/omk_artificialinquiries/api/" list="apiList">
     <datalist id="apiList"><option value="https://humanum-p8.fr/omk_artificialinquiries/api/"><option value="http://localhost/omeka-s/api/"></datalist>
-    <p class="hint">Local : <code>http://localhost/omeka-s/api/</code> · Omeka du cours : <code>https://humanum-p8.fr/omk_artificialinquiries/api/</code>. Le vocabulaire (local ou commun) est détecté automatiquement.</p>
+    <p class="hint" data-i18n="apiHint">Local : <code>http://localhost/omeka-s/api/</code> · Omeka du cours : <code>https://humanum-p8.fr/omk_artificialinquiries/api/</code>. Le vocabulaire (local ou commun) est détecté automatiquement.</p>
 
     <div class="providers">
       <form class="provider" id="formLocal">
-        <h3>Local (compte Omeka S)</h3>
-        <p class="hint">Lecture et écriture. Email du compte Omeka + clé API (Utilisateurs › Modifier › Clés API).</p>
+        <h3 data-i18n="localTitle">Local (compte Omeka S)</h3>
+        <p class="hint" data-i18n="localHint">Lecture et écriture. Email du compte Omeka + clé API (Utilisateurs › Modifier › Clés API).</p>
         <label for="lMail">Email</label>
         <input id="lMail" type="email" required autocomplete="username">
         <label for="lIdent">key_identity</label>
         <input id="lIdent" required autocomplete="off">
         <label for="lKey">key_credential</label>
         <input id="lKey" type="password" required autocomplete="off">
-        <p class="row" style="margin-top:.8rem"><button class="primary" type="submit">Se connecter</button></p>
+        <p class="row" style="margin-top:.8rem"><button class="primary" type="submit" data-i18n="connect">Se connecter</button></p>
       </form>
 
       <div class="provider" id="providerGithubOauth" hidden>
         <h3>GitHub</h3>
-        <p class="hint">Lecture et écriture (sur l'Omeka du cours). Tu es redirigée vers GitHub pour autoriser l'application. Le compte est relié au Participant dont <code>artinq:compteGithub</code> correspond.</p>
-        <button id="btnGithubOauth" type="button">Se connecter avec GitHub</button>
+        <p class="hint" data-i18n="ghOauthHint">Lecture et écriture (sur l'Omeka du cours). Tu es redirigée vers GitHub pour autoriser l'application. Le compte est relié au Participant dont <code>artinq:compteGithub</code> correspond.</p>
+        <button id="btnGithubOauth" type="button" data-i18n="ghConnect">Se connecter avec GitHub</button>
       </div>
 
       <form class="provider" id="formGithub">
         <h3>GitHub</h3>
-        <p class="hint">Lecture seule. Identification par un jeton d'accès personnel GitHub (aucune permission nécessaire). Le compte est relié au Participant dont <code>artinq:compteGithub</code> correspond.</p>
-        <label for="gToken">Jeton GitHub (fine-grained, sans permission)</label>
+        <p class="hint" data-i18n="ghTokenHint">Lecture seule. Identification par un jeton d'accès personnel GitHub (aucune permission nécessaire). Le compte est relié au Participant dont <code>artinq:compteGithub</code> correspond.</p>
+        <label for="gToken" data-i18n="ghTokenLabel">Jeton GitHub (fine-grained, sans permission)</label>
         <input id="gToken" type="password" required autocomplete="off">
-        <p class="row" style="margin-top:.8rem"><button type="submit">Se connecter avec GitHub</button></p>
+        <p class="row" style="margin-top:.8rem"><button type="submit" data-i18n="ghConnect">Se connecter avec GitHub</button></p>
       </form>
 
       <div class="provider">
         <h3>Google</h3>
-        <p class="hint">Connexion avec un compte Google (Google Identity Services). Lecture et écriture sur l'Omeka du cours.</p>
+        <p class="hint" data-i18n="googleHint">Connexion avec un compte Google (Google Identity Services). Lecture et écriture sur l'Omeka du cours.</p>
         <div id="googleBtn" style="margin-top:.8rem"></div>
       </div>
 
       <div class="provider" id="providerCas">
         <h3>CAS Paris 8</h3>
-        <p class="hint">Lecture et écriture (sur l'Omeka du cours). Connexion avec ton compte de l'université Paris 8 : le ticket CAS est validé par le serveur (<code>cas.php</code>).</p>
-        <button id="btnCas" type="button">Se connecter avec le CAS</button>
+        <p class="hint" data-i18n="casHint">Lecture et écriture (sur l'Omeka du cours). Connexion avec ton compte de l'université Paris 8 : le ticket CAS est validé par le serveur (<code>cas.php</code>).</p>
+        <button id="btnCas" type="button" data-i18n="casConnect">Se connecter avec le CAS</button>
       </div>
     </div>
 
-    <p style="margin-top:14px"><button id="btnAnon">Continuer sans compte (lecture des données publiques)</button></p>
+    <p style="margin-top:14px"><button id="btnAnon" data-i18n="anon">Continuer sans compte (lecture des données publiques)</button></p>
   </section>
 
   <!-- ===================== APPLICATION ===================== -->
   <section id="appView" hidden>
+    <!-- Enquête en cours : participant, choix / création de l'enquête, exercices faits / à faire -->
+    <div class="panel" id="surveyPanel" style="margin-bottom:14px"></div>
     <nav class="tabs" id="tabs" aria-label="Classes de l'exercice"></nav>
     <p class="hint" id="classHint" style="margin:-6px 0 12px"></p>
 
@@ -143,16 +150,16 @@
         <div class="row spread">
           <h2 id="listTitle">Items</h2>
           <div class="row">
-            <button id="btnRefresh" title="Recharger">↻</button>
-            <button id="btnNew" class="primary">+ Nouveau</button>
+            <button id="btnRefresh" title="Recharger" data-i18n-title="refresh">↻</button>
+            <button id="btnNew" class="primary" data-i18n="new">+ Nouveau</button>
           </div>
         </div>
-        <input id="filter" placeholder="Filtrer par titre…" style="margin:.4rem 0 .6rem">
+        <input id="filter" placeholder="Filtrer par titre…" data-i18n-ph="filter" style="margin:.4rem 0 .6rem">
         <ul class="list" id="list"></ul>
       </div>
 
       <div class="panel" id="detail">
-        <p class="empty">Choisis un item dans la liste, ou clique sur « + Nouveau ».</p>
+        <p class="empty" data-i18n="pickItem">Choisis un item dans la liste, ou clique sur « + Nouveau ».</p>
       </div>
     </div>
   </section>
@@ -211,6 +218,130 @@ const CONFIGS = {
   },
 };
 let CONF = CONFIGS.local, CLASSES = CONF.classes, LINKS = CONF.links, LONG = new Set(CONF.long);
+
+// ─────────────────────────────────────────────────────────────
+// Langues : anglais (termes du vademecum Artificial Inquiries), français (ma traduction), espagnol
+// ─────────────────────────────────────────────────────────────
+const I18N = {
+  fr: {
+    subtitle: 'Exercice 5 — Artificial Inquiries · IHM CRUD Omeka S (vocabulaire artinq)',
+    login: 'Connexion', apiUrl: "Adresse de l'API Omeka S",
+    apiHint: "Local : <code>http://localhost/omeka-s/api/</code> · Omeka du cours : <code>https://humanum-p8.fr/omk_artificialinquiries/api/</code>. Le vocabulaire (local ou commun) est détecté automatiquement.",
+    localTitle: 'Local (compte Omeka S)', localHint: 'Lecture et écriture. Email du compte Omeka + clé API (Utilisateurs › Modifier › Clés API).',
+    connect: 'Se connecter', ghConnect: 'Se connecter avec GitHub', casConnect: 'Se connecter avec le CAS',
+    ghOauthHint: "Lecture et écriture (sur l'Omeka du cours). Tu es redirigée vers GitHub pour autoriser l'application.",
+    ghTokenHint: "Lecture seule. Identification par un jeton d'accès personnel GitHub (aucune permission nécessaire).",
+    ghTokenLabel: 'Jeton GitHub (fine-grained, sans permission)',
+    googleHint: "Connexion avec un compte Google (Google Identity Services). Lecture et écriture sur l'Omeka du cours.",
+    casHint: "Lecture et écriture (sur l'Omeka du cours). Connexion avec ton compte de l'université Paris 8 : le ticket CAS est validé par le serveur (<code>cas.php</code>).",
+    anon: 'Continuer sans compte (lecture des données publiques)',
+    refresh: 'Recharger', new: '+ Nouveau', filter: 'Filtrer par titre…',
+    pickItem: 'Choisis un item dans la liste, ou clique sur « + Nouveau ».',
+    loading: 'Chargement…', noItem: 'Aucun item.', none: 'Aucun.', incoming: 'Items qui pointent vers celui-ci',
+    edit: 'Modifier', del: 'Supprimer', newItem: 'Nouvel item', save: 'Enregistrer', create: 'Créer', cancel: 'Annuler',
+    chooseItem: '— choisir un item', cancelled: 'Création annulée.', created: 'Item créé', modified: 'Item modifié.',
+    deleted: 'Item supprimé.', confirmDel: 'Supprimer définitivement',
+    visitor: 'Visiteur · lecture seule', readonly: 'lecture seule', logout: 'Déconnexion',
+    survey: 'Enquête en cours', participant: 'Participant', chooseSurvey: '— choisir une enquête —', newSurvey: '+ Nouvelle enquête',
+    noParticipant: 'Aucun participant : connecte-toi avec un compte qui peut écrire pour créer ton participant.',
+    pickSurvey: 'Choisis ou crée une enquête pour voir les exercices faits et à faire.',
+    loadingEx: 'Chargement des exercices…', done: 'Exercices faits', todo: 'Exercices à faire',
+    noneYet: "Aucun pour l'instant.", allDone: 'Tout est fait !', thisEx: 'cet exercice',
+  },
+  en: {
+    subtitle: 'Exercise 5 — Artificial Inquiries · Omeka S CRUD interface (artinq vocabulary)',
+    login: 'Log in', apiUrl: 'Omeka S API address',
+    apiHint: "Local: <code>http://localhost/omeka-s/api/</code> · Course Omeka: <code>https://humanum-p8.fr/omk_artificialinquiries/api/</code>. The vocabulary (local or shared) is detected automatically.",
+    localTitle: 'Local (Omeka S account)', localHint: 'Read and write. Omeka account email + API key (Users › Edit › API keys).',
+    connect: 'Log in', ghConnect: 'Log in with GitHub', casConnect: 'Log in with CAS',
+    ghOauthHint: 'Read and write (on the course Omeka). You are redirected to GitHub to authorise the application.',
+    ghTokenHint: 'Read only. Identification with a GitHub personal access token (no permission needed).',
+    ghTokenLabel: 'GitHub token (fine-grained, no permission)',
+    googleHint: 'Log in with a Google account (Google Identity Services). Read and write on the course Omeka.',
+    casHint: 'Read and write (on the course Omeka). Log in with your Paris 8 University account: the CAS ticket is validated by the server (<code>cas.php</code>).',
+    anon: 'Continue without an account (public data, read only)',
+    refresh: 'Reload', new: '+ New', filter: 'Filter by title…',
+    pickItem: 'Pick an item in the list, or click « + New ».',
+    loading: 'Loading…', noItem: 'No item.', none: 'None.', incoming: 'Items pointing to this one',
+    edit: 'Edit', del: 'Delete', newItem: 'New item', save: 'Save', create: 'Create', cancel: 'Cancel',
+    chooseItem: '— choose an item', cancelled: 'Creation cancelled.', created: 'Item created', modified: 'Item updated.',
+    deleted: 'Item deleted.', confirmDel: 'Permanently delete',
+    visitor: 'Visitor · read only', readonly: 'read only', logout: 'Log out',
+    survey: 'Current inquiry', participant: 'Participant', chooseSurvey: '— choose an inquiry —', newSurvey: '+ New inquiry',
+    noParticipant: 'No participant: log in with an account that can write to create your participant.',
+    pickSurvey: 'Choose or create an inquiry to see the exercises done and to do.',
+    loadingEx: 'Loading exercises…', done: 'Exercises done', todo: 'Exercises to do',
+    noneYet: 'None yet.', allDone: 'All done!', thisEx: 'this exercise',
+  },
+  es: {
+    subtitle: 'Ejercicio 5 — Artificial Inquiries · interfaz CRUD Omeka S (vocabulario artinq)',
+    login: 'Conexión', apiUrl: 'Dirección de la API Omeka S',
+    localTitle: 'Local (cuenta Omeka S)', connect: 'Conectarse', ghConnect: 'Conectarse con GitHub', casConnect: 'Conectarse con CAS',
+    anon: 'Continuar sin cuenta (datos públicos, solo lectura)',
+    refresh: 'Recargar', new: '+ Nuevo', filter: 'Filtrar por título…',
+    pickItem: 'Elige un ítem de la lista o haz clic en « + Nuevo ».',
+    loading: 'Cargando…', noItem: 'Ningún ítem.', none: 'Ninguno.', incoming: 'Ítems que apuntan a este',
+    edit: 'Editar', del: 'Eliminar', newItem: 'Nuevo ítem', save: 'Guardar', create: 'Crear', cancel: 'Cancelar',
+    chooseItem: '— elegir un ítem', cancelled: 'Creación cancelada.', created: 'Ítem creado', modified: 'Ítem modificado.',
+    deleted: 'Ítem eliminado.', confirmDel: 'Eliminar definitivamente',
+    visitor: 'Visitante · solo lectura', readonly: 'solo lectura', logout: 'Desconectarse',
+    survey: 'Encuesta en curso', participant: 'Participante', chooseSurvey: '— elegir una encuesta —', newSurvey: '+ Nueva encuesta',
+    noParticipant: 'Ningún participante: conéctate con una cuenta que pueda escribir para crear tu participante.',
+    pickSurvey: 'Elige o crea una encuesta para ver los ejercicios hechos y por hacer.',
+    loadingEx: 'Cargando ejercicios…', done: 'Ejercicios hechos', todo: 'Ejercicios por hacer',
+    noneYet: 'Ninguno por ahora.', allDone: '¡Todo hecho!', thisEx: 'este ejercicio',
+  },
+};
+
+// noms des classes et consignes (anglais = termes du vademecum)
+const CLASS_I18N = {
+  Participant:  { fr: ['Participants', "La personne qui réalise l'exercice."], en: ['Participants', 'The person doing the exercise.'], es: ['Participantes', 'La persona que realiza el ejercicio.'] },
+  LLM:          { fr: ['LLM', 'Le modèle utilisé (ChatGPT, Claude…).'], en: ['LLM', 'The model used (ChatGPT, Claude…).'], es: ['LLM', 'El modelo utilizado (ChatGPT, Claude…).'] },
+  Conversation: { fr: ['Conversations', 'Les 4 conversations choisies avec un LLM.'], en: ['Conversations', 'The 4 conversations chosen with an LLM.'], es: ['Conversaciones', 'Las 4 conversaciones elegidas con un LLM.'] },
+  Echange:      { fr: ['Échanges', 'Ex5a — un message (bulle User) et la réponse (bulle LLM).'], en: ['Interactions', 'Ex5a A Thought Experiment — a message (User bubble) and the reply (LLM bubble).'], es: ['Intercambios', 'Ex5a — un mensaje (burbuja User) y la respuesta (burbuja LLM).'] },
+  Interaction:  { fr: ['Interactions', 'Ex5a — un message (bulle User) et la réponse (bulle LLM).'], en: ['Interactions', 'Ex5a A Thought Experiment — a message (User bubble) and the reply (LLM bubble).'], es: ['Interacciones', 'Ex5a — un mensaje y la respuesta.'] },
+  Substitution: { fr: ['Substitutions', "Ex5a — un tour de soustraction (1 à 3) : un rôle pour l'utilisateur, un rôle pour le LLM."], en: ['Substitutions', 'Ex5a — a subtraction round (1 to 3): a new role for the user, a new role for the LLM.'], es: ['Sustituciones', 'Ex5a — una ronda de sustracción (1 a 3): un rol para el usuario y otro para el LLM.'] },
+  Terme:        { fr: ['Termes', 'Le lexique : les mots de remplacement (« un traiteur », « Wikipedia »…).'], en: ['Terms', 'The lexicon: the replacement words (“a caterer”, “Wikipedia”…).'], es: ['Términos', 'El léxico: las palabras de sustitución (« un proveedor », « Wikipedia »…).'] },
+  Evaluation:   { fr: ['Évaluations', 'Ex5b — adéquat ? étrange ? correspond au ton ?'], en: ['Evaluations', 'Ex5b What Remains After Subtraction — accurate? uncanny? matching the tone?'], es: ['Evaluaciones', 'Ex5b — ¿adecuado? ¿extraño? ¿corresponde al tono?'] },
+  EvaluationTerme: { fr: ['Évaluations', 'Ex5b — adéquat ? étrange ? correspond au ton ?'], en: ['Evaluations', 'Ex5b What Remains After Subtraction — accurate? uncanny? matching the tone?'], es: ['Evaluaciones', 'Ex5b — ¿adecuado? ¿extraño?'] },
+  Reflexion:    { fr: ['Réflexions', 'Ex5b — le texte de réflexion sur le lexique final.'], en: ['Reflections', 'Ex5b What Remains After Subtraction — the reflection on the final lexicon.'], es: ['Reflexiones', 'Ex5b — el texto de reflexión sobre el léxico final.'] },
+};
+
+// libellés des champs en anglais / espagnol (le français vient des modèles de ressources)
+const FIELD_I18N = {
+  'dcterms:title': ['Title', 'Título'], 'dcterms:description': ['Description', 'Descripción'],
+  'artinq:compteGithub': ['GitHub account', 'Cuenta GitHub'], 'artinq:version': ['Version', 'Versión'], 'artinq:fournisseur': ['Provider', 'Proveedor'],
+  'artinq:date': ['Date', 'Fecha'], 'artinq:realiseePar': ['Done by', 'Realizado por'], 'artinq:utiliseLLM': ['LLM used', 'LLM utilizado'],
+  'artinq:aPourConversation': ['Conversation', 'Conversación'], 'artinq:numero': ['Number', 'Número'],
+  'artinq:extraitUtilisateur': ['User bubble', 'Burbuja User'], 'artinq:extraitUser': ['User bubble', 'Burbuja User'],
+  'artinq:extraitLLM': ['LLM bubble', 'Burbuja LLM'], 'artinq:pourEchange': ['Interaction', 'Intercambio'], 'artinq:pourInteraction': ['Interaction', 'Interacción'],
+  'artinq:ordre': ['Round (1–3)', 'Ronda (1–3)'], 'artinq:tour': ['Round (1–3)', 'Ronda (1–3)'],
+  'artinq:roleUtilisateur': ['User role', 'Rol del usuario'], 'artinq:roleUser': ['User role', 'Rol del usuario'], 'artinq:roleLLM': ['LLM role', 'Rol del LLM'],
+  'artinq:justification': ['Justification', 'Justificación'], 'artinq:evaluation': ['Evaluation', 'Evaluación'],
+  'artinq:aRaffiner': ['To refine', 'Por afinar'], 'artinq:estFinal': ['Final round', 'Ronda final'],
+  'artinq:type': ['Refers to (USER / LLM)', 'Designa (USUARIO / LLM)'], 'artinq:typeTerme': ['Refers to (USER / LLM)', 'Designa (USUARIO / LLM)'],
+  'artinq:evalueTerme': ['Evaluated term', 'Término evaluado'], 'artinq:adequat': ['Accurate', 'Adecuado'], 'artinq:etrange': ['Uncanny', 'Extraño'],
+  'artinq:correspondTon': ['Matches the tone', 'Corresponde al tono'], 'artinq:texte': ['Reflection (Ex5b)', 'Reflexión (Ex5b)'],
+  'artinq:aPourEvaluation': ['Evaluation', 'Evaluación'], 'artinq:aEvaluation': ['Evaluation', 'Evaluación'],
+  'artinq:aParticipant': ['Participant', 'Participante'], 'artinq:avecLLM': ['LLM used', 'LLM utilizado'], 'artinq:dansConversation': ['Conversation', 'Conversación'],
+};
+
+let LANG = 'fr';
+try { LANG = new URLSearchParams(location.search).get('lang') || localStorage.getItem('artinq_lang') || (navigator.language || 'fr').slice(0, 2); } catch {}
+if (!I18N[LANG]) LANG = 'fr';
+
+const T = (key) => (I18N[LANG] && I18N[LANG][key]) || I18N.en[key] || I18N.fr[key] || key;
+const classLabel = (name) => ((CLASS_I18N[name] || {})[LANG] || [name])[0];
+const classHint = (name) => ((CLASS_I18N[name] || {})[LANG] || ['', ''])[1];
+const fieldLabel = (term, frLabel) => LANG === 'fr' ? frLabel : ((FIELD_I18N[term] || [])[LANG === 'en' ? 0 : 1] || frLabel);
+
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.innerHTML = T(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = T(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = T(el.dataset.i18nTitle); });
+}
+
 // Propriétés à valeur oui / non (mêmes noms dans les deux vocabulaires)
 const YESNO = new Set(['artinq:aRaffiner', 'artinq:estFinal', 'artinq:adequat',
   'artinq:etrange', 'artinq:correspondTon']);
@@ -281,7 +412,7 @@ async function api(path, { method = 'GET', body, auth = true } = {}) {
 
 // Charge vocabulaires, classes et modèles de ressources artinq
 async function loadSchema() {
-  for (const prefix of ['dcterms', 'artinq']) {
+  for (const prefix of ['dcterms', 'artinq', 'foaf']) {
     const props = await api(`properties?per_page=500&vocabulary_prefix=${prefix}`, { auth: false });
     props.forEach(p => { state.props[p['o:id']] = p; state.propsByTerm[p['o:term']] = p; });
   }
@@ -377,7 +508,7 @@ async function startApp() {
   state.api = $('#apiUrl').value.trim().replace(/\/?$/, '/');
   store.set('artinq_api', state.api);
   await loadSchema();
-  if (state.session && state.session.provider === 'github') await linkGithubParticipant();
+  await initSurvey();
   store.set('artinq_session', state.session);
   renderWho();
   $('#authView').hidden = true;
@@ -386,25 +517,186 @@ async function startApp() {
   await selectClass(state.current);
 }
 
-async function linkGithubParticipant() {
-  const prop = state.propsByTerm['artinq:compteGithub'];
-  const cls = state.classes.Participant;
-  if (!prop || !cls) return;
-  const q = `items?resource_class_id=${cls['o:id']}&property[0][property]=${prop['o:id']}&property[0][type]=eq&property[0][text]=${encodeURIComponent(state.session.login)}`;
-  const found = await api(q, { auth: false });
-  if (found.length) state.session.participant = { id: found[0]['o:id'], title: found[0]['o:title'] };
+// ─────────────────────────────────────────────────────────────
+// Enquête en cours (modèle commun : items 380 et 381 de l'Omeka du cours)
+//   Participant : artinq:Participant, titre « compte - service »,
+//                 foaf:account = identifiant, foaf:accountServiceHomepage = service de connexion
+//   Enquête     : artinq:Enquete, titre « Enquête faite par … le jj-mm-aaaa »,
+//                 artinq:hasParticipant → le participant
+// ─────────────────────────────────────────────────────────────
+const SERVICES = { local: 'Omeka S', cas: 'CAS Paris 8', github: 'GitHub', google: 'Google' };
+
+function accountOf(s) {
+  if (!s) return null;
+  const account = { local: s.email, cas: s.login, github: s.login, google: s.email }[s.provider];
+  return account ? { account, service: SERVICES[s.provider] } : null;
+}
+
+// valeurs Omeka ; null si la propriété n'existe pas dans la base (elle est alors ignorée)
+const lit = (term, value) => state.propsByTerm[term] ? { type: 'literal', property_id: state.propsByTerm[term]['o:id'], '@value': value } : null;
+const res = (term, id) => state.propsByTerm[term] ? { type: 'resource', property_id: state.propsByTerm[term]['o:id'], value_resource_id: id } : null;
+const today = () => new Date().toLocaleDateString('fr-FR').replace(/\//g, '-');
+
+// cherche les items d'une classe dont une propriété vaut une valeur (eq) ou pointe vers un item (res)
+async function findItems(className, filters) {
+  const cls = state.classes[className];
+  if (!cls) return [];
+  let q = `items?per_page=100&resource_class_id=${cls['o:id']}`;
+  filters.forEach(([term, type, text], n) => {
+    q += `&property[${n}][property]=${state.propsByTerm[term]['o:id']}&property[${n}][type]=${type}&property[${n}][text]=${encodeURIComponent(text)}`;
+  });
+  return api(q);
+}
+
+async function createItem(className, values) {
+  const body = { 'o:is_public': true, 'o:resource_class': { 'o:id': state.classes[className]['o:id'] } };
+  Object.entries(values).forEach(([term, v]) => { if (v) body[term] = [v]; });
+  return api('items', { method: 'POST', body });
+}
+
+// 1) récupérer ou créer le participant correspondant à la connexion
+async function ensureParticipant() {
+  const acc = accountOf(state.session);
+  if (!acc || !state.classes.Participant || !state.propsByTerm['foaf:account']) return null;
+  const found = await findItems('Participant', [
+    ['foaf:account', 'eq', acc.account],
+    ['foaf:accountServiceHomepage', 'eq', acc.service],
+  ]);
+  let p = found[0];
+  if (!p && state.session.canWrite) {
+    p = await createItem('Participant', {
+      'dcterms:title': lit('dcterms:title', `${acc.account} - ${acc.service}`),
+      'foaf:account': lit('foaf:account', acc.account),
+      'foaf:accountServiceHomepage': lit('foaf:accountServiceHomepage', acc.service),
+    });
+  }
+  return p ? { id: p['o:id'], title: p['o:title'] } : null;
+}
+
+// 2) les enquêtes du participant, et la création d'une nouvelle enquête
+async function surveysOf(participantId) {
+  if (!state.classes.Enquete || !state.propsByTerm['artinq:hasParticipant']) return [];
+  return findItems('Enquete', [['artinq:hasParticipant', 'res', participantId]]);
+}
+
+async function createSurvey() {
+  const s = state.session;
+  const item = await createItem('Enquete', {
+    'dcterms:title': lit('dcterms:title', `Enquête faite par ${s.name} le ${today()}`),
+    'artinq:hasParticipant': res('artinq:hasParticipant', s.participant.id),
+  });
+  setSurvey({ id: item['o:id'], title: item['o:title'] });
+  await renderSurvey();
+}
+
+function setSurvey(survey) {
+  state.session.survey = survey;
+  store.set('artinq_session', state.session);
+}
+
+// 3) exercices faits / à faire pour l'enquête en cours.
+//    Un exercice est « fait » quand une Passation le relie à l'enquête :
+//    artinq:Passation — artinq:realiseePar → participant, artinq:porteSur → exercice,
+//                       dcterms:isPartOf → enquête
+const EXERCISE_ID = 25;   // l'item « Exercice 5 » de l'Omeka du cours
+
+const valueOf = (item, term) => (item[term] || [])[0] || null;
+const exerciseNum = (t) => (String(t).match(/[\d.]+[a-z]?/i) || ['999'])[0];
+
+async function passationsOf(surveyId) {
+  if (!state.classes.Passation || !state.propsByTerm['dcterms:isPartOf']) return [];
+  return findItems('Passation', [['dcterms:isPartOf', 'res', surveyId]]);
+}
+
+// crée (une seule fois) la passation de l'exercice 5 pour l'enquête en cours
+async function ensurePassation() {
+  const s = state.session;
+  if (!s || !s.canWrite || !s.survey || !s.participant || !state.classes.Passation) return;
+  const done = await passationsOf(s.survey.id);
+  if (done.some(p => (valueOf(p, 'artinq:porteSur') || {}).value_resource_id === EXERCISE_ID)) return;
+  await createItem('Passation', {
+    'dcterms:title': lit('dcterms:title', `Passation — Exercice 5 — ${s.participant.title} — ${today()}`),
+    'artinq:realiseePar': res('artinq:realiseePar', s.participant.id),
+    'artinq:porteSur': res('artinq:porteSur', EXERCISE_ID),
+    'dcterms:isPartOf': res('dcterms:isPartOf', s.survey.id),
+    'artinq:date': lit('artinq:date', new Date().toISOString().slice(0, 10)),
+  });
+  renderExercises();
+}
+
+async function renderExercises() {
+  const box = $('#exercises'), s = state.session;
+  if (!box) return;
+  if (!s.survey) { box.innerHTML = `<p class="hint">${T('pickSurvey')}</p>`; return; }
+  box.innerHTML = `<p class="hint">${T('loadingEx')}</p>`;
+  try {
+    const [exercises, passations] = await Promise.all([findItems('Exercice', []), passationsOf(s.survey.id)]);
+    const doneIds = new Set(passations.map(p => (valueOf(p, 'artinq:porteSur') || {}).value_resource_id));
+    exercises.sort((a, b) => exerciseNum(a['o:title']).localeCompare(exerciseNum(b['o:title']), 'fr', { numeric: true }));
+    const params = `enquete=${s.survey.id}&participant=${s.participant.id}`;
+    const line = (e) => {
+      const ex = valueOf(e, 'artinq:aPourExemple');
+      const url = ex ? (ex['@id'] || ex['@value']) : '';
+      const link = url ? `<a href="${esc(url + (url.includes('?') ? '&' : '?') + params)}">${esc(e['o:title'])}</a>` : esc(e['o:title']);
+      const author = valueOf(e, 'bibo:editor');
+      const mine = e['o:id'] === EXERCISE_ID ? ' <span class="badge">' + T('thisEx') + '</span>' : '';
+      return `<li style="padding:.3rem 0">${link}${mine}${author ? ` <span class="hint">· ${esc(author['@value'])}</span>` : ''}</li>`;
+    };
+    const done = exercises.filter(e => doneIds.has(e['o:id'])), todo = exercises.filter(e => !doneIds.has(e['o:id']));
+    box.innerHTML = `<div class="grid">
+      <div><h3>✅ ${T('done')} (${done.length})</h3><ul style="margin:0;padding-left:1.1rem">${done.map(line).join('') || `<li class="hint">${T('noneYet')}</li>`}</ul></div>
+      <div><h3>⏳ ${T('todo')} (${todo.length})</h3><ul style="margin:0;padding-left:1.1rem">${todo.map(line).join('') || `<li class="hint">${T('allDone')}</li>`}</ul></div>
+    </div>`;
+  } catch (e) { box.innerHTML = `<p class="hint">Exercices indisponibles : ${esc(e.message)}</p>`; }
+}
+
+async function initSurvey() {
+  if (!state.session) return;
+  try { state.session.participant = await ensureParticipant(); }
+  catch (e) { flash('Participant : ' + e.message, 'err'); }
+  await renderSurvey();
+}
+
+async function renderSurvey() {
+  const box = $('#surveyPanel'), s = state.session;
+  if (!s) { box.hidden = true; return; }
+  box.hidden = false;
+  if (!s.participant) {
+    box.innerHTML = `<h2>${T('survey')}</h2><p class="hint">${T('noParticipant')}</p>`;
+    return;
+  }
+  let surveys = [];
+  try { surveys = await surveysOf(s.participant.id); } catch (e) { flash(e.message, 'err'); }
+  const wanted = +new URLSearchParams(location.search).get('enquete');
+  const fromLink = wanted && surveys.find(x => x['o:id'] === wanted);
+  if (fromLink) setSurvey({ id: fromLink['o:id'], title: fromLink['o:title'] });
+  if (s.survey && !surveys.some(x => x['o:id'] === s.survey.id)) s.survey = null;
+  box.innerHTML = `<div class="row spread"><h2>${T('survey')}</h2><span class="hint">${T('participant')} : ${esc(s.participant.title)} (#${s.participant.id})</span></div>
+    <div class="row" style="margin-top:.5rem">
+      <select id="surveySelect" style="flex:1;width:auto"><option value="">${T('chooseSurvey')}</option>${
+        surveys.map(x => `<option value="${x['o:id']}" ${s.survey && s.survey.id === x['o:id'] ? 'selected' : ''}>${esc(x['o:title'])} (#${x['o:id']})</option>`).join('')}</select>
+      <button id="btnNewSurvey" ${s.canWrite ? '' : 'disabled'}>${T('newSurvey')}</button>
+    </div>
+    <div id="exercises" style="margin-top:.8rem"></div>`;
+  $('#surveySelect').onchange = (e) => {
+    const x = surveys.find(v => v['o:id'] === +e.target.value);
+    setSurvey(x ? { id: x['o:id'], title: x['o:title'] } : null);
+    renderExercises();
+  };
+  $('#btnNewSurvey').onclick = () => createSurvey().catch(e => flash(e.message, 'err'));
+  renderExercises();
 }
 
 function renderWho() {
   const s = state.session, who = $('#who');
   if (!s) {
-    who.innerHTML = '<span class="badge">Visiteur · lecture seule</span> <button id="btnLogout">Se connecter</button>';
+    who.innerHTML = `<span class="badge">${T('visitor')}</span> <button id="btnLogout">${T('connect')}</button>`;
   } else {
     const via = { local: 'Omeka S', github: 'GitHub', google: 'Google', cas: 'CAS Paris 8' }[s.provider];
     who.innerHTML = (s.avatar ? `<img src="${esc(s.avatar)}" alt="">` : '') +
-      `<span><strong>${esc(s.name)}</strong> <span class="badge">${via}${s.canWrite ? '' : ' · lecture seule'}</span>` +
-      (s.participant ? `<br><span class="hint">Participant : ${esc(s.participant.title)}</span>` : '') +
-      `</span><button id="btnLogout">Déconnexion</button>`;
+      `<span><strong>${esc(s.name)}</strong> <span class="badge">${via}${s.canWrite ? '' : ' · ' + T('readonly')}</span>` +
+      (s.participant ? `<br><span class="hint">${T('participant')} : ${esc(s.participant.title)}</span>` : '') +
+      `</span><button id="btnLogout">${T('logout')}</button>`;
   }
   $('#btnLogout').onclick = logout;
   $('#btnNew').disabled = !(s && s.canWrite);
@@ -426,7 +718,7 @@ function logout() {
 // ─────────────────────────────────────────────────────────────
 function renderTabs() {
   $('#tabs').innerHTML = CLASSES.map(c =>
-    `<button role="tab" data-c="${c.name}" aria-selected="${c.name === state.current}">${c.label}</button>`).join('');
+    `<button role="tab" data-c="${c.name}" aria-selected="${c.name === state.current}">${esc(classLabel(c.name))}</button>`).join('');
   $('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => selectClass(b.dataset.c));
 }
 
@@ -434,9 +726,9 @@ async function selectClass(name) {
   state.current = name;
   renderTabs();
   const conf = CLASSES.find(c => c.name === name);
-  $('#classHint').textContent = conf.hint;
-  $('#listTitle').textContent = conf.label;
-  $('#detail').innerHTML = '<p class="empty">Choisis un item dans la liste, ou clique sur « + Nouveau ».</p>';
+  $('#classHint').textContent = classHint(conf.name);
+  $('#listTitle').textContent = classLabel(conf.name);
+  $('#detail').innerHTML = `<p class="empty">${T('pickItem')}</p>`;
   await loadList();
 }
 
@@ -449,7 +741,7 @@ async function fetchItemsOfClass(name) {
 }
 
 async function loadList() {
-  $('#list').innerHTML = '<li class="empty">Chargement…</li>';
+  $('#list').innerHTML = `<li class="empty">${T('loading')}</li>`;
   try {
     state.items = await fetchItemsOfClass(state.current);
     renderList();
@@ -462,7 +754,7 @@ function renderList(activeId) {
   $('#list').innerHTML = items.length ? items.map(i =>
     `<li><button data-id="${i['o:id']}" class="${i['o:id'] === activeId ? 'active' : ''}">
        <span>${esc(i['o:title'] || '(sans titre)')}</span><span class="id">#${i['o:id']}</span></button></li>`).join('')
-    : '<li class="empty">Aucun item.</li>';
+    : `<li class="empty">${T('noItem')}</li>`;
   $('#list').querySelectorAll('button').forEach(b => b.onclick = () => showItem(+b.dataset.id));
 }
 
@@ -494,8 +786,8 @@ async function showItem(id) {
       return `<button class="link" data-go="${v.value_resource_id}">${esc(v.display_title || '#' + v.value_resource_id)}</button>`;
     }).join('<br>') + '</dd>';
   }
-  html += '</dl><h3>Items qui pointent vers celui-ci</h3><div id="incoming" class="hint">Chargement…</div>';
-  if (canWrite) html += `<p class="row" style="margin-top:1rem"><button class="primary" id="btnEdit">Modifier</button><button class="danger" id="btnDel">Supprimer</button></p>`;
+  html += `</dl><h3>${T('incoming')}</h3><div id="incoming" class="hint">${T('loading')}</div>`;
+  if (canWrite) html += `<p class="row" style="margin-top:1rem"><button class="primary" id="btnEdit">${T('edit')}</button><button class="danger" id="btnDel">${T('del')}</button></p>`;
   $('#detail').innerHTML = html;
 
   $('#detail').querySelectorAll('[data-go]').forEach(b => b.onclick = () => goToItem(+b.dataset.go));
@@ -519,7 +811,7 @@ async function loadIncoming(id) {
   if (!box) return;
   box.innerHTML = incoming.length ? incoming.map(({ i, via }) =>
     `<div><button class="link" data-go="${i['o:id']}">${esc(i['o:title'])}</button> <span class="hint">(${esc(classOf(i))} · ${esc(via)})</span></div>`).join('')
-    : 'Aucun.';
+    : T('none');
   box.querySelectorAll('[data-go]').forEach(b => b.onclick = () => goToItem(+b.dataset.go));
 }
 
@@ -537,8 +829,8 @@ async function goToItem(id) {
     state.current = name;
     renderTabs();
     const conf = CLASSES.find(c => c.name === name);
-    $('#classHint').textContent = conf.hint;
-    $('#listTitle').textContent = conf.label;
+    $('#classHint').textContent = classHint(conf.name);
+    $('#listTitle').textContent = classLabel(conf.name);
     await loadList();
   }
   showItem(id);
@@ -549,9 +841,9 @@ function labelOf(term) {
   const p = state.propsByTerm[term];
   if (tpl && p) {
     const rtp = tpl['o:resource_template_property'].find(x => x['o:property']['o:id'] === p['o:id']);
-    if (rtp && rtp['o:alternate_label']) return rtp['o:alternate_label'];
+    if (rtp && rtp['o:alternate_label']) return fieldLabel(term, rtp['o:alternate_label']);
   }
-  return p ? p['o:label'] : term;
+  return fieldLabel(term, p ? p['o:label'] : term);
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -571,18 +863,18 @@ async function showForm(item = null) {
     }
   }
 
-  let html = `<h2>${item ? 'Modifier' : 'Nouvel item'} — ${esc(state.current)}</h2><form id="itemForm">`;
+  let html = `<h2>${item ? T('edit') : T('newItem')} — ${esc(classLabel(state.current))}</h2><form id="itemForm">`;
   rtps.forEach((rtp, n) => {
     const p = state.props[rtp['o:property']['o:id']];
     const term = p['o:term'];
-    const label = rtp['o:alternate_label'] || p['o:label'];
+    const label = fieldLabel(term, rtp['o:alternate_label'] || p['o:label']);
     const req = rtp['o:is_required'];
     const vals = item ? valuesOf(item, term) : [];
     const id = 'f' + n;
     html += `<label for="${id}">${esc(label)} ${req ? '<span class="req">*</span>' : ''}</label>`;
     if (LINKS[term]) {
       const cur = vals[0] ? vals[0].value_resource_id : '';
-      html += `<select id="${id}" data-term="${term}" data-kind="res" ${req ? 'required' : ''}><option value="">— choisir un item ${esc(LINKS[term])} —</option>` +
+      html += `<select id="${id}" data-term="${term}" data-kind="res" ${req ? 'required' : ''}><option value="">${T('chooseItem')} ${esc(classLabel(LINKS[term]))} —</option>` +
         options[LINKS[term]].map(o => `<option value="${o['o:id']}" ${o['o:id'] === cur ? 'selected' : ''}>${esc(o['o:title'])} (#${o['o:id']})</option>`).join('') + '</select>';
     } else if (YESNO.has(term)) {
       const cur = vals[0] ? vals[0]['@value'] : '';
@@ -595,9 +887,9 @@ async function showForm(item = null) {
     }
     if (p['o:comment']) html += `<p class="hint">${esc(p['o:comment'])}</p>`;
   });
-  html += `<p class="row" style="margin-top:1rem"><button class="primary" type="submit">${item ? 'Enregistrer' : 'Créer'}</button><button type="button" id="btnCancel">Annuler</button></p></form>`;
+  html += `<p class="row" style="margin-top:1rem"><button class="primary" type="submit">${item ? T('save') : T('create')}</button><button type="button" id="btnCancel">${T('cancel')}</button></p></form>`;
   $('#detail').innerHTML = html;
-  $('#btnCancel').onclick = () => item ? showItem(item['o:id']) : ($('#detail').innerHTML = '<p class="empty">Création annulée.</p>');
+  $('#btnCancel').onclick = () => item ? showItem(item['o:id']) : ($('#detail').innerHTML = `<p class="empty">${T('cancelled')}</p>`);
   $('#itemForm').onsubmit = (e) => { e.preventDefault(); saveItem(item, e.target); };
 }
 
@@ -626,7 +918,8 @@ async function saveItem(item, form) {
     const saved = item
       ? await api('items/' + item['o:id'], { method: 'PATCH', body: payload })
       : await api('items', { method: 'POST', body: Object.assign({ 'o:is_public': true }, payload) });
-    flash(item ? 'Item modifié.' : 'Item créé (#' + saved['o:id'] + ').');
+    flash(item ? T('modified') : T('created') + ' (#' + saved['o:id'] + ').');
+    if (!item) ensurePassation().catch(() => {});   // l'exercice 5 compte comme fait dans l'enquête en cours
     await loadList();
     showItem(saved['o:id']);
   } catch (e) { flash(e.message, 'err'); btn.disabled = false; }
@@ -636,11 +929,11 @@ async function saveItem(item, form) {
 // Suppression (DELETE)
 // ─────────────────────────────────────────────────────────────
 async function deleteItem(item) {
-  if (!confirm('Supprimer définitivement « ' + item['o:title'] + ' » ?')) return;
+  if (!confirm(T('confirmDel') + ' « ' + item['o:title'] + ' » ?')) return;
   try {
     await api('items/' + item['o:id'], { method: 'DELETE' });
-    flash('Item supprimé.');
-    $('#detail').innerHTML = '<p class="empty">Item supprimé.</p>';
+    flash(T('deleted'));
+    $('#detail').innerHTML = `<p class="empty">${T('deleted')}</p>`;
     await loadList();
   } catch (e) { flash(e.message, 'err'); }
 }
@@ -648,6 +941,20 @@ async function deleteItem(item) {
 // ─────────────────────────────────────────────────────────────
 // Démarrage
 // ─────────────────────────────────────────────────────────────
+// langue de l'interface
+$('#lang').value = LANG;
+applyLang();
+$('#lang').onchange = async (e) => {
+  LANG = e.target.value;
+  try { localStorage.setItem('artinq_lang', LANG); } catch {}
+  applyLang();
+  if (!$('#appView').hidden) {
+    renderWho();
+    await renderSurvey();
+    await selectClass(state.current);
+  }
+};
+
 $('#filter').oninput = () => renderList();
 $('#btnRefresh').onclick = loadList;
 $('#btnNew').onclick = () => showForm(null);
