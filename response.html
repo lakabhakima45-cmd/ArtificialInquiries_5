@@ -246,7 +246,7 @@ const I18N = {
     noParticipant: 'Aucun participant : connecte-toi avec un compte qui peut écrire pour créer ton participant.',
     pickSurvey: 'Choisis ou crée une enquête pour voir les exercices faits et à faire.',
     loadingEx: 'Chargement des exercices…', done: 'Exercices faits', todo: 'Exercices à faire',
-    noneYet: "Aucun pour l'instant.", allDone: 'Tout est fait !', thisEx: 'cet exercice',
+    noneYet: "Aucun pour l'instant.", allDone: 'Tout est fait !', thisEx: 'cet exercice', related: "lié à l'exercice 5",
   },
   en: {
     subtitle: 'Exercise 5 — Artificial Inquiries · Omeka S CRUD interface (artinq vocabulary)',
@@ -271,7 +271,7 @@ const I18N = {
     noParticipant: 'No participant: log in with an account that can write to create your participant.',
     pickSurvey: 'Choose or create an inquiry to see the exercises done and to do.',
     loadingEx: 'Loading exercises…', done: 'Exercises done', todo: 'Exercises to do',
-    noneYet: 'None yet.', allDone: 'All done!', thisEx: 'this exercise',
+    noneYet: 'None yet.', allDone: 'All done!', thisEx: 'this exercise', related: 'linked to exercise 5',
   },
   es: {
     subtitle: 'Ejercicio 5 — Artificial Inquiries · interfaz CRUD Omeka S (vocabulario artinq)',
@@ -289,7 +289,7 @@ const I18N = {
     noParticipant: 'Ningún participante: conéctate con una cuenta que pueda escribir para crear tu participante.',
     pickSurvey: 'Elige o crea una encuesta para ver los ejercicios hechos y por hacer.',
     loadingEx: 'Cargando ejercicios…', done: 'Ejercicios hechos', todo: 'Ejercicios por hacer',
-    noneYet: 'Ninguno por ahora.', allDone: '¡Todo hecho!', thisEx: 'este ejercicio',
+    noneYet: 'Ninguno por ahora.', allDone: '¡Todo hecho!', thisEx: 'este ejercicio', related: 'vinculado al ejercicio 5',
   },
 };
 
@@ -480,7 +480,7 @@ async function onGoogleLogin(response) {
       const r = await fetch('google.php', { method: 'POST', body: new URLSearchParams({ credential: response.credential }) });
       if (!r.ok) throw new Error('Connexion Google refusée par le serveur.');
     }
-    state.session = { provider: 'google', name: g.name || g.email, email: g.email, avatar: g.picture, canWrite: await serverCanWrite() };
+    state.session = { provider: 'google', name: g.name || g.email, email: g.email, sub: g.sub, avatar: g.picture, canWrite: await serverCanWrite() };
     await startApp();
     flash('Connectée avec Google (' + g.email + ').');
   } catch (err) { state.session = null; flash(err.message, 'err'); }
@@ -524,12 +524,15 @@ async function startApp() {
 //   Enquête     : artinq:Enquete, titre « Enquête faite par … le jj-mm-aaaa »,
 //                 artinq:hasParticipant → le participant
 // ─────────────────────────────────────────────────────────────
-const SERVICES = { local: 'Omeka S', cas: 'CAS Paris 8', github: 'GitHub', google: 'Google' };
+// valeurs de foaf:accountServiceHomepage identiques à l'item 381 et à l'exercice 1 (même participant partagé)
+const SERVICES = { local: 'Omeka S', cas: 'CAS paris 8', github: 'GitHub', google: 'Google' };
+const SERVICE_TITLES = { local: 'Omeka S', cas: 'CAS Paris 8', github: 'GitHub', google: 'Google' };
 
 function accountOf(s) {
   if (!s) return null;
-  const account = { local: s.email, cas: s.login, github: s.login, google: s.email }[s.provider];
-  return account ? { account, service: SERVICES[s.provider] } : null;
+  // Google : identifiant Google (sub), comme l'exercice 1, et pas l'email (les participants sont publics)
+  const account = { local: s.email, cas: s.login, github: s.login, google: s.sub || s.email }[s.provider];
+  return account ? { account, service: SERVICES[s.provider], title: SERVICE_TITLES[s.provider] } : null;
 }
 
 // valeurs Omeka ; null si la propriété n'existe pas dans la base (elle est alors ignorée)
@@ -565,7 +568,7 @@ async function ensureParticipant() {
   let p = found[0];
   if (!p && state.session.canWrite) {
     p = await createItem('Participant', {
-      'dcterms:title': lit('dcterms:title', `${acc.account} - ${acc.service}`),
+      'dcterms:title': lit('dcterms:title', `${acc.account} - ${acc.title}`),
       'foaf:account': lit('foaf:account', acc.account),
       'foaf:accountServiceHomepage': lit('foaf:accountServiceHomepage', acc.service),
     });
@@ -604,8 +607,9 @@ const valueOf = (item, term) => (item[term] || [])[0] || null;
 const exerciseNum = (t) => (String(t).match(/[\d.]+[a-z]?/i) || ['999'])[0];
 
 async function passationsOf(surveyId) {
-  if (!state.classes.Passation || !state.propsByTerm['dcterms:isPartOf']) return [];
-  return findItems('Passation', [['dcterms:isPartOf', 'res', surveyId]]);
+  const p = state.propsByTerm['dcterms:isPartOf'];
+  if (!p) return [];
+  return api(`items?per_page=500&property[0][property]=${p['o:id']}&property[0][type]=res&property[0][text]=${surveyId}`);
 }
 
 // crée (une seule fois) la passation de l'exercice 5 pour l'enquête en cours
@@ -633,14 +637,18 @@ async function renderExercises() {
     const [exercises, passations] = await Promise.all([findItems('Exercice', []), passationsOf(s.survey.id)]);
     const doneIds = new Set(passations.map(p => (valueOf(p, 'artinq:porteSur') || {}).value_resource_id));
     exercises.sort((a, b) => exerciseNum(a['o:title']).localeCompare(exerciseNum(b['o:title']), 'fr', { numeric: true }));
-    const params = `enquete=${s.survey.id}&participant=${s.participant.id}`;
+    const params = `enquete=${s.survey.id}&participant=${s.participant.id}&lang=${LANG}`;
+    const mine = exercises.find(e => e['o:id'] === EXERCISE_ID) || {};
+    const related = new Set((mine['dcterms:relation'] || []).map(v => v.value_resource_id));
+    exercises.forEach(e => { if ((e['dcterms:relation'] || []).some(v => v.value_resource_id === EXERCISE_ID)) related.add(e['o:id']); });
     const line = (e) => {
       const ex = valueOf(e, 'artinq:aPourExemple');
       const url = ex ? (ex['@id'] || ex['@value']) : '';
       const link = url ? `<a href="${esc(url + (url.includes('?') ? '&' : '?') + params)}">${esc(e['o:title'])}</a>` : esc(e['o:title']);
       const author = valueOf(e, 'bibo:editor');
-      const mine = e['o:id'] === EXERCISE_ID ? ' <span class="badge">' + T('thisEx') + '</span>' : '';
-      return `<li style="padding:.3rem 0">${link}${mine}${author ? ` <span class="hint">· ${esc(author['@value'])}</span>` : ''}</li>`;
+      const tag = e['o:id'] === EXERCISE_ID ? ' <span class="badge">' + T('thisEx') + '</span>'
+        : related.has(e['o:id']) ? ' <span class="badge">' + T('related') + '</span>' : '';
+      return `<li style="padding:.3rem 0">${link}${tag}${author ? ` <span class="hint">· ${esc(author['@value'])}</span>` : ''}</li>`;
     };
     const done = exercises.filter(e => doneIds.has(e['o:id'])), todo = exercises.filter(e => !doneIds.has(e['o:id']));
     box.innerHTML = `<div class="grid">
