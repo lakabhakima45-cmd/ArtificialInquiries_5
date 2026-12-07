@@ -110,7 +110,8 @@ RewriteRule ^(.*)$ $1 [R=200,L]
 3. La liste des **exercices de l'enquête** s'affiche dans l'ordre du vademecum (1, 2.a, 2.b … 13), avec l'état « fait / à faire », l'exercice **en cours** et les exercices **liés** (`dcterms:relation`). Le bouton « Ouvrir » transmet l'enquête, le participant et la langue (`?enquete=…&participant=…&lang=…`).
 
 ### Trois modes
-- **✍️ Faire l'exercice (mode guidé)** : 8 étapes avec une barre de progression : 1. IA → 2. Conversation → 3. Échange → 4. Lexique → 5. Soustraction (jusqu'à 3 tours) → 6. Évaluation → 7. Réflexion → 8. Bilan. Les titres, les numéros, la date et le participant sont remplis automatiquement. Un nouveau rôle (terme) peut être créé pendant la soustraction.
+- **✍️ Faire l'exercice (mode guidé)** : 5 étapes courtes avec une barre de progression : 1. Conversation (et l'IA utilisée, sur le même écran) → 2. Échange → 3. Soustraction (on clique sur une idée ou on tape un mot ; « ✓ Je garde ces mots » ou « ↻ Essayer d'autres mots », 3 tours au maximum) → 4. Évaluation (on coche seulement ce qui est vrai pour les 2 mots gardés) → 5. Réflexion, puis le bilan. Les « pourquoi » sont facultatifs. Les titres, les numéros, la date et le participant sont remplis automatiquement ; un nouveau mot rejoint tout seul la liste commune des termes.
+- Le **participant** garde le titre du modèle commun (« identifiant - service ») et reçoit aussi son **nom** (`foaf:name`), affiché partout à la place de l'identifiant.
 - **🗂 Mes données** : le CRUD par classe. Chacun ne voit que **ses propres** éléments et ne peut modifier ou supprimer que ceux-là (chaque item créé porte `dcterms:creator` → le participant). Les listes communes (participants, LLM, termes) sont visibles par tous.
 - **🔎 Vocabulaire proche** : les personnes qui utilisent les mêmes termes dans leurs soustractions, sans afficher leurs textes, avec un lien de contact quand il existe (compte GitHub).
 
