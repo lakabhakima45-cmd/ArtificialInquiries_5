@@ -7,76 +7,148 @@
 <script src="https://accounts.google.com/gsi/client" async></script>
 <meta name="description" content="IHM CRUD de l'exercice 5 « Subtracting the Machine » (Artificial Inquiries) connectée à l'API Omeka S.">
 <style>
+  /* Thème : bleu nuit en mode sombre, gris clair en mode clair (même famille que l'exercice 1) */
   :root {
-    --bg: #f6f5f1; --panel: #ffffff; --ink: #1f1f1d; --muted: #6b6a64; --line: #e2e0d8;
-    --accent: #2f5bd3; --accent-ink: #ffffff; --danger: #b3261e; --ok: #1d7a46; --soft: #eef1fb;
-    --radius: 10px;
+    --bg: #f3f4f7; --panel: #ffffff; --ink: #1e2430; --muted: #5c6577; --line: #d9dde5;
+    --accent: #2f55d4; --accent-ink: #ffffff; --ok: #1f7a4a; --danger: #b3261e; --warn: #8a5a00;
+    --soft: #eef1fb; --radius: 10px;
+    color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #161614; --panel: #201f1d; --ink: #ecebe6; --muted: #a3a29b; --line: #34332f;
-      --accent: #7f9cf5; --accent-ink: #111; --danger: #f2a49f; --ok: #7fd4a2; --soft: #262a36;
+      --bg: #151922; --panel: #1e2430; --ink: #e7e9ee; --muted: #9aa3b4; --line: #333b4a;
+      --accent: #8aa4ff; --accent-ink: #10131a; --ok: #6fcf97; --danger: #ff8a80; --warn: #f2c25b;
+      --soft: #262e3e;
+      color-scheme: dark;
     }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  header { border-bottom: 1px solid var(--line); background: var(--panel); }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
-  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; flex-wrap: wrap; }
-  h1 { font-size: 1.15rem; margin: 0; }
-  h1 small { display: block; font-weight: 400; color: var(--muted); font-size: .85rem; }
-  h2 { font-size: 1.05rem; margin: 0 0 .6rem; }
-  h3 { font-size: .95rem; margin: 1rem 0 .4rem; color: var(--muted); font-weight: 600; }
-  .who { display: flex; align-items: center; gap: 10px; font-size: .9rem; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--accent); }
+  [hidden] { display: none !important; }
+  header { background: var(--panel); border-bottom: 1px solid var(--line); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 0; flex-wrap: wrap; }
+  h1 { font-size: 18px; margin: 0; }
+  h1 small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
+  h2 { font-size: 19px; margin: 0 0 6px; }
+  h3 { font-size: 15px; margin: 14px 0 6px; }
+  .kicker { font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 2px; }
+  .head-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .who { display: flex; align-items: center; gap: 10px; font-size: 14px; }
   .who img { width: 28px; height: 28px; border-radius: 50%; }
-  .badge { font-size: .75rem; padding: 2px 8px; border-radius: 99px; background: var(--soft); color: var(--muted); }
-  button, .btn { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: .45rem .9rem; border-radius: 8px; cursor: pointer; }
-  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-  button.danger { color: var(--danger); border-color: var(--danger); background: transparent; }
-  button:disabled { opacity: .5; cursor: not-allowed; }
-  input, textarea, select { font: inherit; width: 100%; padding: .5rem .6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
-  textarea { min-height: 80px; resize: vertical; }
-  label { display: block; font-weight: 600; font-size: .88rem; margin: .7rem 0 .25rem; }
+  .badge { display: inline-block; font-size: 12px; padding: 1px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .badge.done { color: var(--ok); border-color: var(--ok); }
+  .badge.rel { color: var(--accent); border-color: var(--accent); }
+  .badge.here { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+  .badge.lock { color: var(--warn); border-color: var(--warn); }
+  button, .btn { font: inherit; font-size: 15px; border: 1px solid var(--accent); background: transparent; color: var(--accent); padding: 8px 14px; border-radius: 6px; cursor: pointer; text-decoration: none; display: inline-block; }
+  button.primary, .btn.primary { background: var(--accent); color: var(--accent-ink); }
+  button.danger { color: var(--danger); border-color: var(--danger); }
+  button.quiet { border-color: var(--line); color: var(--ink); }
+  button.small { padding: 4px 10px; font-size: 13px; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  input, textarea, select { font: inherit; width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+  textarea { min-height: 96px; resize: vertical; }
+  form.touched :invalid { border-color: var(--danger); }
+  label { display: block; font-weight: 600; font-size: 14px; margin: 14px 0 4px; }
   label .req { color: var(--danger); }
-  .hint { color: var(--muted); font-size: .82rem; margin: .25rem 0 0; }
-  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
-  main { padding: 18px 0 40px; }
-  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 14px; }
-  .tabs button { border-radius: 99px; }
-  .tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+  .card, .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  main.wrap { padding: 18px 16px 48px; display: grid; gap: 16px; }
+  .crumbs { font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center;
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; }
+  .crumbs strong { color: var(--ink); }
+  .modes { display: flex; gap: 6px; flex-wrap: wrap; }
+  .modes button { border-color: var(--line); color: var(--ink); }
+  .modes button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; }
+  .tabs button { border-radius: 99px; border-color: var(--line); color: var(--ink); padding: 6px 14px; font-size: 14px; }
+  .tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; }
   @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
   .list { list-style: none; margin: 0; padding: 0; }
   .list li { border-bottom: 1px solid var(--line); }
-  .list li button { width: 100%; text-align: left; border: 0; border-radius: 0; padding: .6rem .3rem; background: transparent; display: flex; justify-content: space-between; gap: 8px; }
+  .list li button { width: 100%; text-align: left; border: 0; border-radius: 0; padding: 10px 6px; color: var(--ink); display: flex; justify-content: space-between; gap: 8px; }
   .list li button:hover, .list li button.active { background: var(--soft); }
-  .list .id { color: var(--muted); font-size: .8rem; white-space: nowrap; }
+  .list .id { color: var(--muted); font-size: 12px; white-space: nowrap; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .spread { justify-content: space-between; }
   dl { margin: 0; }
-  dt { font-size: .8rem; color: var(--muted); margin-top: .6rem; }
+  dt { font-size: 13px; color: var(--muted); margin-top: 10px; }
   dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .link { color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
-  .msg { padding: .6rem .8rem; border-radius: 8px; margin: 0 0 12px; font-size: .9rem; display: none; }
+  .link { color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; font-size: inherit; }
+  .msg { padding: 10px 12px; border-radius: 8px; font-size: 15px; display: none; border: 1px solid var(--line); background: var(--panel); }
   .msg.show { display: block; }
-  .msg.err { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
-  .msg.ok { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
+  .msg.err { border-color: var(--danger); color: var(--danger); }
+  .msg.ok { border-color: var(--ok); color: var(--ok); }
   .providers { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
-  .provider { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; background: var(--panel); }
-  .provider.off { opacity: .65; }
-  .provider h3 { margin: 0 0 .3rem; color: var(--ink); }
-  .empty { color: var(--muted); padding: 1rem 0; }
-  details summary { cursor: pointer; color: var(--muted); font-size: .88rem; }
-  footer { color: var(--muted); font-size: .8rem; padding: 0 16px 30px; }
-  [hidden] { display: none !important; }
+  .provider { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  .provider.off { opacity: .6; }
+  .provider h3 { margin: 0 0 4px; }
+  .empty { color: var(--muted); padding: 14px 0; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+  footer { color: var(--muted); font-size: 13px; padding: 0 16px 28px; text-align: center; }
+  /* exercices de l'enquête */
+  .exos { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+  .exo { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px 12px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .exo.related { border-color: var(--accent); }
+  .exo.current { border-color: var(--accent); background: var(--soft); }
+  .exo .by { font-size: 13px; color: var(--muted); }
+  @media (max-width: 560px) { .exo { grid-template-columns: minmax(0, 1fr) auto; } .exo > :last-child { grid-column: 1 / -1; } }
+  /* mode guidé */
+  .steps { display: flex; gap: 4px; list-style: none; padding: 0; margin: 0 0 18px; }
+  .steps li { flex: 1 1 0; min-width: 0; font-size: 12px; color: var(--muted); border-top: 4px solid var(--line); padding-top: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .steps li.done { border-color: var(--ok); color: var(--ink); }
+  .steps li.current { border-color: var(--accent); color: var(--ink); font-weight: 700; }
+  .steps li button { all: unset; cursor: pointer; }
+  @media (max-width: 640px) { .steps li span { display: none; } }
+  .lead { color: var(--muted); margin: 4px 0 14px; }
+  .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+  .choice { text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--bg); }
+  .choice.on { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .choice small { display: block; color: var(--muted); }
+  .bubble { padding: 10px 12px; border-radius: 12px; max-width: 88%; white-space: pre-wrap; margin: 6px 0; overflow-wrap: anywhere; }
+  .bubble.user { background: var(--soft); margin-left: auto; }
+  .bubble.llm { background: var(--bg); border: 1px solid var(--line); }
+  .bubble b { display: block; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .chip { font-size: 13px; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  button.chip.add { border-style: dashed; color: var(--muted); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .cols { grid-template-columns: 1fr; } }
+  .nav { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .yn { display: flex; gap: 6px; flex-wrap: wrap; }
+  .yn label { font-weight: 400; margin: 0; display: flex; gap: 6px; align-items: center; border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+  .yn input { width: auto; }
+  .inline-add { display: flex; gap: 6px; margin-top: 6px; }
+  .inline-add input { flex: 1; }
+  .tools { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+  .tools button[aria-pressed="true"] { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .counter { font-size: 12px; color: var(--muted); margin-left: auto; }
+  .note { border: 1px dashed var(--line); border-radius: 8px; padding: 10px 12px; font-size: 14px; color: var(--muted); margin: 10px 0; }
+  /* fenêtres (traitements longs, documentation) */
+  .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(15, 19, 28, .55); display: grid; place-items: center; padding: 16px; }
+  .dialog { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 20px; width: min(460px, 100%); display: grid; gap: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+  .dialog.busy { justify-items: center; text-align: center; }
+  .spinner { width: 34px; height: 34px; border-radius: 50%; border: 4px solid var(--line); border-top-color: var(--accent); animation: spin .9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+  .doc-links { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
 </style>
 </head>
 <body>
 <header>
   <div class="wrap top">
-    <h1>Subtracting the Machine <small data-i18n="subtitle">Exercice 5 — Artificial Inquiries · IHM CRUD Omeka S (vocabulaire artinq)</small></h1>
-    <div class="row">
-      <select id="lang" aria-label="Langue / Language" style="width:auto">
+    <div>
+      <p class="kicker">Artificial Inquiries · <span data-i18n="exNum">Exercice 5</span></p>
+      <h1>Subtracting the Machine <small data-i18n="subtitle">Soustraire la machine : décrire nos échanges avec une IA sans dire « IA »</small></h1>
+    </div>
+    <div class="head-right">
+      <button class="quiet small" id="btnConcepts" type="button" data-i18n="concepts">Concepts</button>
+      <button class="quiet small" id="btnDocs" type="button" data-i18n="docs">Documentation</button>
+      <select id="lang" aria-label="Langue / Language" style="width:auto;padding:4px 8px">
         <option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option>
       </select>
       <div class="who" id="who"></div>
@@ -139,11 +211,28 @@
   </section>
 
   <!-- ===================== APPLICATION ===================== -->
-  <section id="appView" hidden>
+  <section id="appView" hidden style="display:grid;gap:16px">
+    <!-- fil d'Ariane : exercice en cours, enquête, participant -->
+    <nav class="crumbs" id="crumbs" aria-label="Où j'en suis"></nav>
     <!-- Enquête en cours : participant, choix / création de l'enquête, exercices faits / à faire -->
-    <div class="panel" id="surveyPanel" style="margin-bottom:14px"></div>
+    <div class="card" id="surveyPanel"></div>
+
+    <div class="modes" role="group" aria-label="Mode">
+      <button id="modeGuide" type="button" aria-pressed="true" data-i18n="modeGuide">✍️ Faire l'exercice (mode guidé)</button>
+      <button id="modeData" type="button" aria-pressed="false" data-i18n="modeData">🗂 Mes données</button>
+      <button id="modeSimilar" type="button" aria-pressed="false" data-i18n="modeSimilar">🔎 Vocabulaire proche</button>
+    </div>
+
+    <!-- mode guidé (écriture) -->
+    <div class="card" id="guideView"></div>
+
+    <!-- vocabulaire proche -->
+    <div class="card" id="similarView" hidden></div>
+
+    <!-- mes données (CRUD) -->
+    <div id="dataView" hidden>
     <nav class="tabs" id="tabs" aria-label="Classes de l'exercice"></nav>
-    <p class="hint" id="classHint" style="margin:-6px 0 12px"></p>
+    <p class="hint" id="classHint" style="margin:0 0 12px"></p>
 
     <div class="grid">
       <div class="panel">
@@ -162,8 +251,12 @@
         <p class="empty" data-i18n="pickItem">Choisis un item dans la liste, ou clique sur « + Nouveau ».</p>
       </div>
     </div>
+    </div>
   </section>
 </main>
+
+<!-- fenêtre pour les traitements longs et les informations -->
+<div class="overlay" id="overlay" hidden><div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-live="polite"></div></div>
 
 <footer class="wrap">
   Hakima Lakab — Master THYP, Université Paris 8 · Cours <em>Langages du Web</em> ·
@@ -242,7 +335,7 @@ const I18N = {
     chooseItem: '— choisir un item', cancelled: 'Création annulée.', created: 'Item créé', modified: 'Item modifié.',
     deleted: 'Item supprimé.', confirmDel: 'Supprimer définitivement',
     visitor: 'Visiteur · lecture seule', readonly: 'lecture seule', logout: 'Déconnexion',
-    survey: 'Enquête en cours', participant: 'Participant', chooseSurvey: '— choisir une enquête —', newSurvey: '+ Nouvelle enquête',
+    survey: 'Enquête en cours', participant: 'Participant', surveyFor: "Participant de l'enquête (toi, ou la personne que tu interroges)", me: 'moi', chooseSurvey: '— choisir une enquête —', newSurvey: '+ Nouvelle enquête',
     noParticipant: 'Aucun participant : connecte-toi avec un compte qui peut écrire pour créer ton participant.',
     pickSurvey: 'Choisis ou crée une enquête pour voir les exercices faits et à faire.',
     loadingEx: 'Chargement des exercices…', done: 'Exercices faits', todo: 'Exercices à faire',
@@ -267,7 +360,7 @@ const I18N = {
     chooseItem: '— choose an item', cancelled: 'Creation cancelled.', created: 'Item created', modified: 'Item updated.',
     deleted: 'Item deleted.', confirmDel: 'Permanently delete',
     visitor: 'Visitor · read only', readonly: 'read only', logout: 'Log out',
-    survey: 'Current inquiry', participant: 'Participant', chooseSurvey: '— choose an inquiry —', newSurvey: '+ New inquiry',
+    survey: 'Current inquiry', participant: 'Participant', surveyFor: 'Inquiry participant (you, or the person you are interviewing)', me: 'me', chooseSurvey: '— choose an inquiry —', newSurvey: '+ New inquiry',
     noParticipant: 'No participant: log in with an account that can write to create your participant.',
     pickSurvey: 'Choose or create an inquiry to see the exercises done and to do.',
     loadingEx: 'Loading exercises…', done: 'Exercises done', todo: 'Exercises to do',
@@ -285,13 +378,176 @@ const I18N = {
     chooseItem: '— elegir un ítem', cancelled: 'Creación cancelada.', created: 'Ítem creado', modified: 'Ítem modificado.',
     deleted: 'Ítem eliminado.', confirmDel: 'Eliminar definitivamente',
     visitor: 'Visitante · solo lectura', readonly: 'solo lectura', logout: 'Desconectarse',
-    survey: 'Encuesta en curso', participant: 'Participante', chooseSurvey: '— elegir una encuesta —', newSurvey: '+ Nueva encuesta',
+    survey: 'Encuesta en curso', participant: 'Participante', surveyFor: 'Participante de la encuesta (tú o la persona entrevistada)', me: 'yo', chooseSurvey: '— elegir una encuesta —', newSurvey: '+ Nueva encuesta',
     noParticipant: 'Ningún participante: conéctate con una cuenta que pueda escribir para crear tu participante.',
     pickSurvey: 'Elige o crea una encuesta para ver los ejercicios hechos y por hacer.',
     loadingEx: 'Cargando ejercicios…', done: 'Ejercicios hechos', todo: 'Ejercicios por hacer',
     noneYet: 'Ninguno por ahora.', allDone: '¡Todo hecho!', thisEx: 'este ejercicio', related: 'vinculado al ejercicio 5',
   },
 };
+
+// textes de l'interface ajoutés pour le mode guidé, les aides et les concepts (anglais = termes du vademecum)
+Object.assign(I18N.fr, {
+  exNum: 'Exercice 5', subtitle: 'Soustraire la machine : décrire nos échanges avec une IA sans dire « IA »',
+  concepts: 'Concepts', docs: 'Documentation', close: 'Fermer',
+  docRepo: 'Code source de l’exercice (GitHub)', docReadme: 'Mode d’emploi et choix techniques (README)',
+  docAnalyse: 'Analyse des évaluations croisées (cours)', docOmeka: 'Base Omeka S commune du cours', docApi: 'Documentation de l’API REST Omeka S',
+  modeGuide: '✍️ Faire l’exercice (mode guidé)', modeData: '🗂 Mes données', modeSimilar: '🔎 Vocabulaire proche',
+  modeGuideTitle: 'Faire l’exercice', step0: 'Avant de commencer',
+  surveyHelp: 'Une enquête regroupe tout ce qu’une personne fait dans les exercices du vademecum. Choisis-en une ou crée-la : tes réponses y seront rattachées.',
+  exList: 'Exercices de l’enquête (faits / à faire)', exIntro: 'Exercices du vademecum dans la base commune', exDone: 'faits',
+  current: 'en cours', open: 'Ouvrir', statusDone: 'Fait', statusTodo: 'À faire',
+  youAreIn: 'Tu es dans', noSurveyYet: 'Aucune enquête choisie',
+  wParticipant: 'Recherche de ton participant…', wSchema: 'Chargement du vocabulaire commun…', wSurvey: 'Création de l’enquête…',
+  wLoading: 'Chargement…', wSaving: 'Enregistrement dans Omeka S…', wDeleting: 'Suppression…',
+  badParticipant: 'Le participant indiqué dans l’adresse n’existe pas : on utilise le tien.',
+  notYours: 'Tu ne peux modifier ou supprimer que tes propres éléments.',
+  readOnlyItem: 'Lecture seule : cet élément ne t’appartient pas.',
+  yes: 'Oui', no: 'Non', o_tour1: 'Tour 1', o_tour2: 'Tour 2', o_tour3: 'Tour 3', o_user: 'Toi (l’utilisateur)', o_llm: 'L’IA (le LLM)',
+  acCreate: 'Tape pour chercher, ou un nouveau nom pour le créer', acPick: 'Tape pour chercher dans la liste',
+  acUnknown: 'Aucun élément de ce nom dans la liste :', acCreated: 'Ajouté à la liste commune :', autoTitle: 'Laisse vide : titre automatique',
+  dictate: 'Dicter', dictateStop: 'Arrêter', dictateErr: 'Dictée impossible',
+  h_title: 'Un nom court et clair (200 caractères au maximum).', h_github: 'Ton identifiant GitHub, sans @ (lettres, chiffres, tirets).',
+  h_version: 'La version du modèle, si tu la connais (facultatif).', h_provider: 'L’entreprise qui propose ce modèle.',
+  h_date: 'La date de la conversation (pas dans le futur).',
+  h_numero: 'La place de cet échange dans la conversation : 1 pour le premier, 2 pour le suivant… Rempli automatiquement.',
+  h_user: 'Recopie le début de TON message (la bulle « User »).', h_llm: 'Recopie le début de la RÉPONSE de l’IA (la bulle « LLM »).',
+  h_ordre: 'Le numéro du tour de soustraction : 3 tours au maximum par échange.', h_type: 'Ce mot désigne-t-il toi (l’utilisateur) ou l’IA ?',
+  h_justif: 'Explique en une ou deux phrases pourquoi.', h_texte: 'Au moins 20 caractères. Tu peux dicter ton texte.',
+  h_raffiner: 'Oui si les termes sont trop vagues et qu’il faut refaire un tour.', h_final: 'Oui si c’est le dernier tour pour cet échange.',
+  h_adequat: 'Le terme décrit-il correctement qui écrit ou qui parle ?', h_etrange: 'Le terme paraît-il étrange, dérangeant (« uncanny ») ?',
+  h_ton: 'Le terme correspond-il au ton de la réponse ?', h_utiliseLLM: 'L’IA utilisée. Liste commune à tous les exercices : un nouveau nom y est ajouté.',
+  h_roleUser: 'Le mot qui te remplace, toi (ex. « un client exigeant »).', h_roleLLM: 'Le mot qui remplace l’IA (ex. « un conseiller », « Wikipédia »).',
+  h_evalueTerme: 'Le terme que tu évalues (liste commune des termes).', h_realiseePar: 'La personne qui fait l’exercice (remplie automatiquement).',
+  h_conv: 'La conversation d’où vient cet échange.', h_ech: 'L’échange sur lequel tu fais ce tour.', h_aPourEval: 'Facultatif : une de tes évaluations liée à cette réflexion.',
+  progress: 'Progression', stepX: 'Étape', back: 'Retour', next: 'Suivant', finish: 'Terminer',
+  addNew: 'En ajouter un', addNewHint: 'Créer un nouvel élément', wPick: 'Choisis un élément, ou « En ajouter un ».',
+  wLogin: 'Connecte-toi pour faire l’exercice.', wNeedSurvey: 'Choisis ou crée d’abord une enquête, juste au-dessus.',
+  wReadOnly: 'Ta connexion est en lecture seule : connecte-toi avec Omeka, Google, GitHub ou le CAS pour écrire.',
+  st_llm: 'IA', st_conv: 'Conversation', st_ech: 'Échange', st_lex: 'Lexique', st_sub: 'Soustraction', st_eval: 'Évaluation', st_refl: 'Réflexion', st_end: 'Bilan',
+  st_llm_t: 'Quelle IA as-tu utilisée ?', st_llm_d: 'Choisis le modèle de langage (LLM) de tes conversations, ou ajoute-le.',
+  st_conv_t: 'Choisis une conversation', st_conv_d: 'Ex5a demande 4 conversations avec une IA. Note le titre de la conversation choisie.',
+  st_ech_t: 'Recopie le début de l’échange', st_ech_d: 'Un message que tu as écrit (bulle User) et la réponse de l’IA (bulle LLM).',
+  st_lex_t: 'Trouve d’autres mots', st_lex_d: 'Par quels mots pourrait-on remplacer « moi / l’utilisateur » et « l’IA / la machine » ? Ajoute au moins un mot de chaque côté.',
+  st_sub_t: 'Fais la soustraction', st_sub_d: 'Remplace les rôles dans l’échange et juge si les nouveaux mots conviennent. S’ils sont trop vagues, refais un tour (3 au maximum).',
+  st_eval_t: 'Évalue les termes', st_eval_d: 'Ex5b « What Remains After Subtraction » : pour chaque terme retenu, est-il adéquat, étrange, adapté au ton ?',
+  st_refl_t: 'Ta réflexion', st_refl_d: 'Écris ce que tu retiens du lexique final.', st_end_t: 'Bravo, c’est enregistré !', st_end_d: 'Ton exercice est rattaché à ton enquête.',
+  llmName: 'Nom de l’IA', h_llmName: 'Choisis dans la liste ou tape un nom : il rejoint la liste commune.', fVersion: 'Version',
+  wConvCount: 'Tu as déjà {n} conversation(s) sur 4.', convTitle: 'Titre de la conversation', convPh: 'Ex. Idées de plats pour un anniversaire',
+  h_convTitle: 'Le titre ou le sujet de ta conversation avec l’IA.', fDate: 'Date',
+  fUser: 'Bulle User : ton message', fLlm: 'Bulle LLM : la réponse de l’IA', wNumAuto: 'Ce sera l’échange n° {n} de cette conversation (numéro automatique).',
+  lexUser: 'Mots pour te désigner', lexLlm: 'Mots pour désigner l’IA', lexNone: 'Aucun mot choisi pour l’instant.',
+  lexPh: 'Tape un mot ou choisis-le', add: 'Ajouter', lexIdeas: 'Idées :',
+  suggUser: 'un client exigeant|un manager|un élève|un ami|un patient', suggLlm: 'un conseiller|Wikipédia|un traiteur|un fantôme|un consultant McKinsey',
+  lexShared: 'Ces mots rejoignent la liste commune des termes, partagée par tous les participants.', lexNeed: 'Ajoute au moins un mot pour toi et un mot pour l’IA.',
+  toursDone: 'Tours déjà faits', final: 'final', subFinished: 'La soustraction de cet échange est terminée. Passe à l’évaluation.',
+  fRoleUser: 'Toi, tu deviens…', fRoleLlm: 'L’IA devient…', newRole: 'Ou crée un nouveau rôle', fJustif: 'Pourquoi ?',
+  fVerdict: 'Ces mots décrivent-ils bien l’échange ?', vFinal: 'Oui, je garde ces mots (tour final)', vAgain: 'Non, trop vagues : je refais un tour',
+  saveTour: 'Enregistrer ce tour', tourSaved: 'Tour enregistré.', evaluated: 'évalué',
+  fAdequat: 'Adéquat ?', fEtrange: 'Étrange ?', fTon: 'Correspond au ton ?', saveEval: 'Enregistrer l’évaluation',
+  evalNone: 'Aucun terme à évaluer : fais d’abord la soustraction.',
+  reflQ: 'Les termes décrivent-ils correctement qui écrit ou parle ?|Certains paraissent-ils étranges (« uncanny ») ? Pourquoi ?|Le nouveau rôle correspond-il au ton de la réponse ?',
+  fReflexion: 'Ta réflexion (Ex5b)', endDone: 'Ton exercice est enregistré dans la base commune et marqué « fait » dans ton enquête.',
+  anotherConv: 'Faire une autre conversation', seeData: 'Voir mes données',
+  simIntro: 'Les personnes qui utilisent les mêmes termes que toi dans leurs soustractions. On ne montre pas leurs textes, seulement les mots partagés, pour que tu puisses les contacter.',
+  simLoading: 'Recherche des vocabulaires proches…', simNoTerms: 'Fais d’abord une soustraction : on comparera ensuite tes termes à ceux des autres.',
+  simMine: 'Tes termes :', simNobody: 'Personne d’autre n’utilise encore ces termes.', simShared: 'terme(s) en commun',
+  contact: 'Contacter (GitHub)', contactCas: 'Compte Paris 8 : contact via l’ENT', contactNone: 'Pas de contact public',
+  c_Enquete: 'Enquête', d_Enquete: 'Le dossier d’une personne pour une session : il regroupe tous les exercices qu’elle fait. Relié au participant par artinq:hasParticipant.',
+  c_Participant: 'Participant', d_Participant: 'La personne qui fait l’enquête. Identifiée par son compte (foaf:account) et le service de connexion (foaf:accountServiceHomepage).',
+  c_Exercice: 'Exercice', d_Exercice: 'Un des exercices du vademecum Artificial Inquiries. Ici : l’exercice 5, « Subtracting the Machine ».',
+  c_Passation: 'Passation', d_Passation: 'Le fait qu’un exercice a été réalisé dans une enquête : elle relie l’enquête (dcterms:isPartOf), l’exercice (artinq:porteSur) et le participant.',
+  c_LLM: 'LLM', d_LLM: 'Le modèle d’IA utilisé (ChatGPT, Claude, Mistral…). Liste commune à tous les exercices.',
+  c_Conversation: 'Conversation', d_Conversation: 'Une discussion du participant avec une IA. L’exercice en demande 4.',
+  c_Echange: 'Échange', d_Echange: 'Un message du participant (bulle User) et la réponse de l’IA (bulle LLM), tirés d’une conversation.',
+  c_Terme: 'Terme', d_Terme: 'Un mot de remplacement pour désigner l’utilisateur ou l’IA sans dire « IA ». Tous les termes forment le lexique, commun à tous.',
+  c_Substitution: 'Substitution', d_Substitution: 'Un tour de soustraction : un nouveau rôle pour l’utilisateur et un pour l’IA, avec un jugement. 3 tours au maximum.',
+  c_Evaluation: 'Évaluation', d_Evaluation: 'Le jugement sur un terme : adéquat, étrange (« uncanny »), adapté au ton.',
+  c_Reflexion: 'Réflexion', d_Reflexion: 'Le texte final (Ex5b) sur ce qui reste après la soustraction.',
+});
+Object.assign(I18N.en, {
+  exNum: 'Exercise 5', subtitle: 'Describing our exchanges with an AI without saying “AI”',
+  concepts: 'Concepts', docs: 'Documentation', close: 'Close',
+  docRepo: 'Source code of the exercise (GitHub)', docReadme: 'User guide and technical choices (README)',
+  docAnalyse: 'Cross-evaluation analysis (course)', docOmeka: 'Shared Omeka S database of the course', docApi: 'Omeka S REST API documentation',
+  modeGuide: '✍️ Do the exercise (guided)', modeData: '🗂 My data', modeSimilar: '🔎 Similar vocabulary',
+  modeGuideTitle: 'Do the exercise', step0: 'Before you start',
+  surveyHelp: 'An inquiry gathers everything a person does in the vademecum exercises. Choose or create one: your answers are attached to it.',
+  exList: 'Exercises of the inquiry (done / to do)', exIntro: 'Vademecum exercises in the shared database', exDone: 'done',
+  current: 'current', open: 'Open', statusDone: 'Done', statusTodo: 'To do',
+  youAreIn: 'You are in', noSurveyYet: 'No inquiry selected',
+  wParticipant: 'Looking for your participant…', wSchema: 'Loading the shared vocabulary…', wSurvey: 'Creating the inquiry…',
+  wLoading: 'Loading…', wSaving: 'Saving to Omeka S…', wDeleting: 'Deleting…',
+  badParticipant: 'The participant given in the address does not exist: yours is used.',
+  notYours: 'You can only edit or delete your own items.', readOnlyItem: 'Read only: this item is not yours.',
+  yes: 'Yes', no: 'No', o_tour1: 'Round 1', o_tour2: 'Round 2', o_tour3: 'Round 3', o_user: 'You (the user)', o_llm: 'The AI (the LLM)',
+  acCreate: 'Type to search, or a new name to create it', acPick: 'Type to search the list',
+  acUnknown: 'No item with this name in the list:', acCreated: 'Added to the shared list:', autoTitle: 'Leave empty: automatic title',
+  dictate: 'Dictate', dictateStop: 'Stop', dictateErr: 'Dictation unavailable',
+  h_title: 'A short, clear name (200 characters max).', h_github: 'Your GitHub login, without @ (letters, digits, hyphens).',
+  h_version: 'The model version, if you know it (optional).', h_provider: 'The company providing this model.',
+  h_date: 'The date of the conversation (not in the future).',
+  h_numero: 'Position of this exchange in the conversation: 1 for the first, 2 for the next… Filled in automatically.',
+  h_user: 'Copy the beginning of YOUR message (the “User” bubble).', h_llm: 'Copy the beginning of the AI’s REPLY (the “LLM” bubble).',
+  h_ordre: 'Subtraction round number: 3 rounds max per exchange.', h_type: 'Does this word refer to you (the user) or to the AI?',
+  h_justif: 'Explain why in one or two sentences.', h_texte: 'At least 20 characters. You can dictate your text.',
+  h_raffiner: 'Yes if the terms are too generic and another round is needed.', h_final: 'Yes if this is the last round for this exchange.',
+  h_adequat: 'Does the term accurately describe who is writing or speaking?', h_etrange: 'Does the term feel strange, uncanny?',
+  h_ton: 'Does the term match the tone of the reply?', h_utiliseLLM: 'The AI used. Shared list for all exercises: a new name is added to it.',
+  h_roleUser: 'The word that replaces you (e.g. “a demanding client”).', h_roleLLM: 'The word that replaces the AI (e.g. “an advisor”, “Wikipedia”).',
+  h_evalueTerme: 'The term you are evaluating (shared list of terms).', h_realiseePar: 'The person doing the exercise (filled in automatically).',
+  h_conv: 'The conversation this exchange comes from.', h_ech: 'The exchange this round is about.', h_aPourEval: 'Optional: one of your evaluations linked to this reflection.',
+  progress: 'Progress', stepX: 'Step', back: 'Back', next: 'Next', finish: 'Finish',
+  addNew: 'Add one', addNewHint: 'Create a new item', wPick: 'Pick an item, or “Add one”.',
+  wLogin: 'Log in to do the exercise.', wNeedSurvey: 'First choose or create an inquiry, just above.',
+  wReadOnly: 'Your login is read only: log in with Omeka, Google, GitHub or CAS to write.',
+  st_llm: 'AI', st_conv: 'Conversation', st_ech: 'Interaction', st_lex: 'Lexicon', st_sub: 'Subtraction', st_eval: 'Evaluation', st_refl: 'Reflection', st_end: 'Summary',
+  st_llm_t: 'Which AI did you use?', st_llm_d: 'Choose the language model (LLM) of your conversations, or add it.',
+  st_conv_t: 'Choose a conversation', st_conv_d: 'Ex5a asks for 4 conversations with an AI. Note the title of the chosen conversation.',
+  st_ech_t: 'Copy the beginning of the interaction', st_ech_d: 'A message you wrote (User bubble) and the AI’s reply (LLM bubble).',
+  st_lex_t: 'Find other words', st_lex_d: 'Which words could replace “me / the user” and “the AI / the machine”? Add at least one word on each side.',
+  st_sub_t: 'A Thought Experiment', st_sub_d: 'Replace the roles in the interaction and judge whether the new words fit. If they are too generic, do another round (3 max).',
+  st_eval_t: 'Evaluate the terms', st_eval_d: 'Ex5b “What Remains After Subtraction”: for each term, is it accurate, uncanny, matching the tone?',
+  st_refl_t: 'Your reflection', st_refl_d: 'Write what you take from the final lexicon.', st_end_t: 'Well done, it is saved!', st_end_d: 'Your exercise is attached to your inquiry.',
+  llmName: 'Name of the AI', h_llmName: 'Pick from the list or type a name: it joins the shared list.', fVersion: 'Version',
+  wConvCount: 'You already have {n} conversation(s) out of 4.', convTitle: 'Conversation title', convPh: 'E.g. Birthday celebration dish ideas',
+  h_convTitle: 'The title or topic of your conversation with the AI.', fDate: 'Date',
+  fUser: 'User bubble: your message', fLlm: 'LLM bubble: the AI’s reply', wNumAuto: 'This will be interaction no. {n} of this conversation (automatic number).',
+  lexUser: 'Words for you', lexLlm: 'Words for the AI', lexNone: 'No word chosen yet.', lexPh: 'Type a word or pick it', add: 'Add', lexIdeas: 'Ideas:',
+  suggUser: 'a demanding client|a manager|a student|a friend|a patient', suggLlm: 'an advisor|Wikipedia|a caterer|a ghost|a McKinsey consultant',
+  lexShared: 'These words join the shared list of terms, used by all participants.', lexNeed: 'Add at least one word for you and one for the AI.',
+  toursDone: 'Rounds done', final: 'final', subFinished: 'The subtraction of this interaction is finished. Go on to the evaluation.',
+  fRoleUser: 'You become…', fRoleLlm: 'The AI becomes…', newRole: 'Or create a new role', fJustif: 'Why?',
+  fVerdict: 'Do these words describe the interaction well?', vFinal: 'Yes, I keep these words (final round)', vAgain: 'No, too generic: another round',
+  saveTour: 'Save this round', tourSaved: 'Round saved.', evaluated: 'evaluated',
+  fAdequat: 'Accurate?', fEtrange: 'Uncanny?', fTon: 'Matches the tone?', saveEval: 'Save the evaluation',
+  evalNone: 'No term to evaluate: do the subtraction first.',
+  reflQ: 'Do the terms accurately describe who is writing or speaking?|Do some feel uncanny? Why?|Does the new role match the tone of the reply?',
+  fReflexion: 'Your reflection (Ex5b)', endDone: 'Your exercise is saved in the shared database and marked “done” in your inquiry.',
+  anotherConv: 'Do another conversation', seeData: 'See my data',
+  simIntro: 'People who use the same terms as you in their subtractions. Their texts are not shown, only the shared words, so that you can contact them.',
+  simLoading: 'Looking for similar vocabularies…', simNoTerms: 'Do a subtraction first: your terms will then be compared with others’.',
+  simMine: 'Your terms:', simNobody: 'Nobody else uses these terms yet.', simShared: 'term(s) in common',
+  contact: 'Contact (GitHub)', contactCas: 'Paris 8 account: contact through the ENT', contactNone: 'No public contact',
+  c_Enquete: 'Inquiry', d_Enquete: 'A person’s file for one session: it gathers all the exercises they do. Linked to the participant with artinq:hasParticipant.',
+  c_Participant: 'Participant', d_Participant: 'The person taking part. Identified by their account (foaf:account) and login service (foaf:accountServiceHomepage).',
+  c_Exercice: 'Exercise', d_Exercice: 'One of the Artificial Inquiries vademecum exercises. Here: exercise 5, “Subtracting the Machine”.',
+  c_Passation: 'Session', d_Passation: 'Records that an exercise was done in an inquiry: links the inquiry (dcterms:isPartOf), the exercise (artinq:porteSur) and the participant.',
+  c_LLM: 'LLM', d_LLM: 'The AI model used (ChatGPT, Claude, Mistral…). Shared list for all exercises.',
+  c_Conversation: 'Conversation', d_Conversation: 'A discussion between the participant and an AI. The exercise asks for 4.',
+  c_Echange: 'Interaction', d_Echange: 'A message from the participant (User bubble) and the AI’s reply (LLM bubble), taken from a conversation.',
+  c_Terme: 'Term', d_Terme: 'A replacement word for the user or the AI, without saying “AI”. All terms form the shared lexicon.',
+  c_Substitution: 'Substitution', d_Substitution: 'A subtraction round: a new role for the user and one for the AI, with a judgement. 3 rounds max.',
+  c_Evaluation: 'Evaluation', d_Evaluation: 'The judgement on a term: accurate, uncanny, matching the tone.',
+  c_Reflexion: 'Reflection', d_Reflexion: 'The final text (Ex5b) on what remains after subtraction.',
+});
+Object.assign(I18N.es, {
+  exNum: 'Ejercicio 5', subtitle: 'Describir nuestros intercambios con una IA sin decir «IA»', concepts: 'Conceptos', docs: 'Documentación', close: 'Cerrar',
+  modeGuide: '✍️ Hacer el ejercicio (guiado)', modeData: '🗂 Mis datos', modeSimilar: '🔎 Vocabulario cercano',
+  current: 'en curso', open: 'Abrir', statusDone: 'Hecho', statusTodo: 'Por hacer', yes: 'Sí', no: 'No',
+  back: 'Volver', next: 'Siguiente', finish: 'Terminar', add: 'Añadir', dictate: 'Dictar', dictateStop: 'Parar',
+  wLoading: 'Cargando…', wSaving: 'Guardando en Omeka S…', youAreIn: 'Estás en', stepX: 'Paso',
+});
 
 // noms des classes et consignes (anglais = termes du vademecum)
 const CLASS_I18N = {
@@ -365,6 +621,225 @@ function flash(text, type = 'ok') {
   m.className = 'msg show ' + type;
   clearTimeout(flash.t);
   flash.t = setTimeout(() => m.className = 'msg', type === 'err' ? 9000 : 3500);
+}
+
+// ─────────────────────────────────────────────────────────────
+// Fenêtres : traitements longs (patienter) et informations (documentation, concepts)
+// ─────────────────────────────────────────────────────────────
+function showDialog(html, { busy = false } = {}) {
+  const d = $('#dialog');
+  d.className = 'dialog' + (busy ? ' busy' : '');
+  d.innerHTML = html;
+  $('#overlay').hidden = false;
+  const close = d.querySelector('[data-close]');
+  if (close) { close.onclick = hideDialog; close.focus(); }
+}
+function hideDialog() { $('#overlay').hidden = true; $('#dialog').innerHTML = ''; }
+$('#overlay').onclick = (e) => { if (e.target.id === 'overlay' && !$('#dialog').classList.contains('busy')) hideDialog(); };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#overlay').hidden && !$('#dialog').classList.contains('busy')) hideDialog(); });
+
+// affiche « patiente… » si le traitement dure plus d'un quart de seconde
+let busyDepth = 0;
+async function busy(message, fn) {
+  busyDepth++;
+  const timer = setTimeout(() => showDialog(`<div class="spinner" aria-hidden="true"></div><p>${esc(message)}</p>`, { busy: true }), 250);
+  try { return await fn(); }
+  finally {
+    clearTimeout(timer);
+    if (--busyDepth === 0 && $('#dialog').classList.contains('busy')) hideDialog();
+  }
+}
+
+const DOC_LINKS = [
+  ['docRepo', 'https://github.com/lakabhakima45-cmd/ArtificialInquiries_5'],
+  ['docReadme', 'https://github.com/lakabhakima45-cmd/ArtificialInquiries_5#readme'],
+  ['docAnalyse', 'https://humanum-p8.fr/omk_artificialinquiries/ArtificialInquiries/analyse-evaluations/index.html'],
+  ['docOmeka', 'https://humanum-p8.fr/omk_artificialinquiries/admin'],
+  ['docApi', 'https://omeka.org/s/docs/developer/api/'],
+];
+function showDocs() {
+  showDialog(`<h2>${T('docs')}</h2><ul class="doc-links">${DOC_LINKS.map(([k, url]) =>
+    `<li><a href="${url}" target="_blank" rel="noopener">${T(k)}</a></li>`).join('')}</ul>
+    <p class="row" style="justify-content:flex-end"><button class="primary" data-close>${T('close')}</button></p>`);
+}
+const CONCEPTS = ['Enquete', 'Participant', 'Exercice', 'Passation', 'LLM', 'Conversation', 'Echange', 'Terme', 'Substitution', 'Evaluation', 'Reflexion'];
+function showConcepts() {
+  showDialog(`<h2>${T('concepts')}</h2><dl style="max-height:60vh;overflow:auto">${CONCEPTS.map(c =>
+    `<dt><strong>${esc(T('c_' + c))}</strong> <code>artinq:${c}</code></dt><dd>${esc(T('d_' + c))}</dd>`).join('')}</dl>
+    <p class="row" style="justify-content:flex-end"><button class="primary" data-close>${T('close')}</button></p>`);
+}
+
+// ─────────────────────────────────────────────────────────────
+// Droits : chacun ne voit et ne modifie que ses propres données.
+// Chaque item créé par cette page porte dcterms:creator → le participant.
+// ─────────────────────────────────────────────────────────────
+const CREATOR = 'dcterms:creator';
+const linkId = (item, term) => ((item && item[term]) || []).map(v => v.value_resource_id).find(Boolean) || null;
+const litVal = (item, term) => (((item && item[term]) || [])[0] || {})['@value'] || '';
+const titleOf = (item) => (item && (item['o:title'] || '')) || '';
+const isMine = (item) => {
+  const s = state.session;
+  return !!(s && s.participant && linkId(item, CREATOR) === s.participant.id);
+};
+const canEdit = (item) => !!(state.session && state.session.canWrite && isMine(item));
+// classes partagées par tous les exercices (listes communes)
+const SHARED = new Set(['Participant', 'LLM', 'Terme']);
+
+// ─────────────────────────────────────────────────────────────
+// Cases du formulaire : type, contrôle de saisie, aide, valeur automatique
+// ─────────────────────────────────────────────────────────────
+const NUM = (min, max) => ({ kind: 'number', min, max });
+const FIELD_SPEC = {
+  'dcterms:title':                { kind: 'text', max: 200, help: 'h_title' },
+  'artinq:compteGithub':          { kind: 'text', max: 39, pattern: '[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})', help: 'h_github' },
+  'artinq:version':               { kind: 'text', max: 40, ph: '4o, 3.5 Sonnet, Large…', help: 'h_version' },
+  'artinq:fournisseur':           { kind: 'select', options: ['OpenAI', 'Anthropic', 'Mistral AI', 'Google', 'Microsoft', 'Meta', 'Autre'], help: 'h_provider' },
+  'artinq:date':                  { kind: 'date', auto: 'today', help: 'h_date' },
+  'artinq:numero':                { ...NUM(1, 99), auto: 'nextNumero', help: 'h_numero' },
+  'artinq:extraitUtilisateur':    { kind: 'textarea', min: 3, max: 4000, help: 'h_user' },
+  'artinq:extraitUser':           { kind: 'textarea', min: 3, max: 4000, help: 'h_user' },
+  'artinq:extraitLLM':            { kind: 'textarea', min: 3, max: 4000, help: 'h_llm' },
+  'artinq:ordre':                 { kind: 'select', options: [['1', 'o_tour1'], ['2', 'o_tour2'], ['3', 'o_tour3']], auto: 'nextTour', help: 'h_ordre' },
+  'artinq:tour':                  { kind: 'select', options: [['1', 'o_tour1'], ['2', 'o_tour2'], ['3', 'o_tour3']], auto: 'nextTour', help: 'h_ordre' },
+  'artinq:type':                  { kind: 'select', options: [['UTILISATEUR', 'o_user'], ['LLM', 'o_llm']], help: 'h_type' },
+  'artinq:typeTerme':             { kind: 'select', options: [['UTILISATEUR', 'o_user'], ['LLM', 'o_llm']], help: 'h_type' },
+  'artinq:justification':         { kind: 'textarea', min: 3, max: 2000, help: 'h_justif' },
+  'artinq:evaluation':            { kind: 'textarea', min: 3, max: 2000, help: 'h_justif' },
+  'artinq:texte':                 { kind: 'textarea', min: 20, max: 8000, help: 'h_texte' },
+  'dcterms:description':          { kind: 'textarea', max: 8000 },
+  'artinq:aRaffiner':             { kind: 'yesno', help: 'h_raffiner' },
+  'artinq:estFinal':              { kind: 'yesno', help: 'h_final' },
+  'artinq:adequat':               { kind: 'yesno', help: 'h_adequat' },
+  'artinq:etrange':               { kind: 'yesno', help: 'h_etrange' },
+  'artinq:correspondTon':         { kind: 'yesno', help: 'h_ton' },
+  // liens : autocomplétion sur les listes communes (création automatique si besoin)
+  'artinq:utiliseLLM':            { kind: 'ac', cls: 'LLM', create: true, help: 'h_utiliseLLM' },
+  'artinq:avecLLM':               { kind: 'ac', cls: 'LLM', create: true, help: 'h_utiliseLLM' },
+  'artinq:roleUtilisateur':       { kind: 'ac', cls: 'Terme', create: true, termType: 'UTILISATEUR', help: 'h_roleUser' },
+  'artinq:roleUser':              { kind: 'ac', cls: 'Terme', create: true, termType: 'UTILISATEUR', help: 'h_roleUser' },
+  'artinq:roleLLM':               { kind: 'ac', cls: 'Terme', create: true, termType: 'LLM', help: 'h_roleLLM' },
+  'artinq:evalueTerme':           { kind: 'ac', cls: 'Terme', create: true, help: 'h_evalueTerme' },
+  'artinq:realiseePar':           { kind: 'ac', cls: 'Participant', create: false, auto: 'participant', help: 'h_realiseePar' },
+  'artinq:aParticipant':          { kind: 'ac', cls: 'Participant', create: false, auto: 'participant', help: 'h_realiseePar' },
+  // liens vers mes propres items : liste déroulante
+  'artinq:aPourConversation':     { kind: 'res', help: 'h_conv' },
+  'artinq:dansConversation':      { kind: 'res', help: 'h_conv' },
+  'artinq:pourEchange':           { kind: 'res', help: 'h_ech' },
+  'artinq:pourInteraction':       { kind: 'res', help: 'h_ech' },
+  'artinq:aPourEvaluation':       { kind: 'res', help: 'h_aPourEval' },
+  'artinq:aEvaluation':           { kind: 'res', help: 'h_aPourEval' },
+};
+// titres automatiques (la case Titre peut rester vide)
+const AUTO_TITLE = new Set(['Echange', 'Interaction', 'Substitution', 'Evaluation', 'EvaluationTerme', 'Reflexion']);
+
+// dictée orale pour les textes libres (Web Speech API, Chrome / Edge / Safari)
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+const dictateBtn = (id) => SpeechRec
+  ? `<button type="button" class="quiet small" data-dictate="${id}" aria-pressed="false">🎤 ${T('dictate')}</button>` : '';
+function wireDictation(root) {
+  root.querySelectorAll('[data-dictate]').forEach(btn => {
+    let rec = null;
+    btn.onclick = () => {
+      if (rec) { rec.stop(); return; }
+      const el = document.getElementById(btn.dataset.dictate);
+      rec = new SpeechRec();
+      rec.lang = { fr: 'fr-FR', en: 'en-US', es: 'es-ES' }[LANG] || 'fr-FR';
+      rec.continuous = true;
+      rec.interimResults = false;
+      rec.onresult = (e) => {
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          if (!e.results[i].isFinal) continue;
+          const txt = e.results[i][0].transcript.trim();
+          el.value += (el.value && !/\s$/.test(el.value) ? ' ' : '') + txt;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      };
+      rec.onerror = (ev) => flash(T('dictateErr') + ' (' + ev.error + ')', 'err');
+      rec.onend = () => { rec = null; btn.setAttribute('aria-pressed', 'false'); btn.innerHTML = '🎤 ' + T('dictate'); };
+      rec.start();
+      btn.setAttribute('aria-pressed', 'true');
+      btn.innerHTML = '⏹ ' + T('dictateStop');
+    };
+  });
+}
+// compteur de caractères des textes libres
+function wireCounters(root) {
+  root.querySelectorAll('textarea[maxlength]').forEach(t => {
+    const c = root.querySelector(`[data-count="${t.id}"]`);
+    if (!c) return;
+    const upd = () => { c.textContent = `${t.value.length} / ${t.maxLength}`; };
+    t.addEventListener('input', upd); upd();
+  });
+}
+
+const todayISO = () => new Date().toISOString().slice(0, 10);
+const itemType = (i) => litVal(i, 'artinq:type') || litVal(i, 'artinq:typeTerme');
+
+// HTML d'une case. ctx : { lists: {Classe: items}, acMaps: {} } ; vals : valeurs actuelles de l'item
+function renderField(term, label, req, vals, ctx, id, cls) {
+  const spec = FIELD_SPEC[term] || (LINKS[term] ? { kind: 'res' } : { kind: 'text', max: 500 });
+  const cur = vals[0] || null;
+  const curLit = cur ? (cur['@value'] ?? '') : '';
+  const helpKey = spec.help;
+  const titleOptional = term === 'dcterms:title' && AUTO_TITLE.has(cls);
+  const isReq = req && !titleOptional;
+  let h = `<label for="${id}">${esc(label)} ${isReq ? '<span class="req" aria-hidden="true">*</span>' : ''}</label>`;
+  const common = `id="${id}" data-term="${term}" ${isReq ? 'required' : ''}`;
+  const kind = spec.kind;
+  if (kind === 'ac') {
+    const items = (ctx.lists[spec.cls] || []).filter(i => !spec.termType || !itemType(i) || itemType(i) === spec.termType);
+    const map = new Map(items.map(i => [titleOf(i).trim().toLowerCase(), i['o:id']]));
+    ctx.acMaps[id] = { map, spec };
+    let val = cur ? (cur.display_title || (items.find(i => i['o:id'] === cur.value_resource_id) || {})['o:title'] || '') : '';
+    if (!val && spec.auto === 'participant' && state.session && state.session.participant) val = state.session.participant.title;
+    h += `<input ${common} data-kind="ac" list="dl-${id}" autocomplete="off" value="${esc(val)}" placeholder="${esc(T(spec.create ? 'acCreate' : 'acPick'))}">
+      <datalist id="dl-${id}">${items.map(i => `<option value="${esc(titleOf(i))}"></option>`).join('')}</datalist>`;
+  } else if (kind === 'res') {
+    const target = LINKS[term];
+    const items = ctx.lists[target] || [];
+    const curId = cur ? cur.value_resource_id : '';
+    h += `<select ${common} data-kind="res"><option value="">${T('chooseItem')} ${esc(classLabel(target))} —</option>` +
+      items.map(o => `<option value="${o['o:id']}" ${o['o:id'] === curId ? 'selected' : ''}>${esc(titleOf(o))}</option>`).join('') + '</select>';
+  } else if (kind === 'yesno') {
+    h += `<select ${common} data-kind="lit"><option value=""></option>` +
+      [['oui', 'yes'], ['non', 'no']].map(([v, k]) => `<option value="${v}" ${v === curLit ? 'selected' : ''}>${T(k)}</option>`).join('') + '</select>';
+  } else if (kind === 'select') {
+    const opts = spec.options.map(o => Array.isArray(o) ? o : [o, null]);
+    if (curLit && !opts.some(([v]) => v === curLit)) opts.push([curLit, null]);
+    h += `<select ${common} data-kind="lit"><option value=""></option>` +
+      opts.map(([v, k]) => `<option value="${esc(v)}" ${v === curLit ? 'selected' : ''}>${esc(k ? T(k) : v)}</option>`).join('') + '</select>';
+  } else if (kind === 'number') {
+    h += `<input ${common} data-kind="lit" type="number" inputmode="numeric" step="1" min="${spec.min}" max="${spec.max}" value="${esc(curLit)}">`;
+  } else if (kind === 'date') {
+    h += `<input ${common} data-kind="lit" type="date" max="${todayISO()}" value="${esc(curLit || (spec.auto === 'today' ? todayISO() : ''))}">`;
+  } else if (kind === 'textarea') {
+    h += `<textarea ${common} data-kind="lit" ${spec.min ? `minlength="${spec.min}"` : ''} maxlength="${spec.max || 4000}">${esc(curLit)}</textarea>
+      <div class="tools">${dictateBtn(id)}<span class="counter" data-count="${id}"></span></div>`;
+  } else {
+    h += `<input ${common} data-kind="lit" type="text" maxlength="${spec.max || 500}" ${spec.pattern ? `pattern="${spec.pattern}"` : ''}
+      placeholder="${esc(titleOptional ? T('autoTitle') : (spec.ph || ''))}" value="${esc(curLit)}">`;
+  }
+  if (helpKey) h += `<p class="hint">${esc(T(helpKey))}</p>`;
+  return h;
+}
+
+// résout une case d'autocomplétion : item existant, ou création automatique dans la liste commune
+async function resolveAc(el, ctx) {
+  const v = el.value.trim();
+  if (!v) return null;
+  const { map, spec } = ctx.acMaps[el.id];
+  const found = map.get(v.toLowerCase());
+  if (found) return found;
+  if (!spec.create) throw new Error(T('acUnknown') + ' « ' + v + ' »');
+  // pas encore dans la liste commune : on vérifie une dernière fois côté serveur, puis on crée l'item
+  const again = await findItems(spec.cls, [['dcterms:title', 'eq', v]]).catch(() => []);
+  if (again[0]) return again[0]['o:id'];
+  const values = { 'dcterms:title': lit('dcterms:title', v) };
+  if (spec.cls === 'Terme' && spec.termType) values['artinq:type'] = lit('artinq:type', spec.termType);
+  const item = await createItem(spec.cls, values, { template: true });
+  map.set(v.toLowerCase(), item['o:id']);
+  flash(T('acCreated') + ' « ' + v + ' » (' + classLabel(spec.cls) + ')');
+  return item['o:id'];
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -507,14 +982,16 @@ async function loginGithub(token) {
 async function startApp() {
   state.api = $('#apiUrl').value.trim().replace(/\/?$/, '/');
   store.set('artinq_api', state.api);
-  await loadSchema();
+  await busy(T('wSchema'), loadSchema);
   await initSurvey();
   store.set('artinq_session', state.session);
   renderWho();
   $('#authView').hidden = true;
   $('#appView').hidden = false;
   renderTabs();
-  await selectClass(state.current);
+  let mode = 'guide';
+  try { mode = localStorage.getItem('artinq_mode') || 'guide'; } catch {}
+  setMode(state.session && state.session.canWrite ? mode : 'data');
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -551,9 +1028,14 @@ async function findItems(className, filters) {
   return api(q);
 }
 
-async function createItem(className, values) {
+// template : utilise le modèle « Ex5 … » et marque le créateur (dcterms:creator → participant)
+async function createItem(className, values, { template = false } = {}) {
   const body = { 'o:is_public': true, 'o:resource_class': { 'o:id': state.classes[className]['o:id'] } };
+  if (template && state.templates[className]) body['o:resource_template'] = { 'o:id': state.templates[className]['o:id'] };
   Object.entries(values).forEach(([term, v]) => { if (v) body[term] = [v]; });
+  if (template && state.session && state.session.participant && state.propsByTerm[CREATOR] && !body[CREATOR]) {
+    body[CREATOR] = [res(CREATOR, state.session.participant.id)];
+  }
   return api('items', { method: 'POST', body });
 }
 
@@ -585,7 +1067,10 @@ async function surveysOf(participantId) {
 async function createSurvey() {
   const s = state.session;
   const item = await createItem('Enquete', {
-    'dcterms:title': lit('dcterms:title', `Enquête faite par ${s.name} le ${today()}`),
+    // enquête menée pour un autre participant : on l'indique dans le titre
+    'dcterms:title': lit('dcterms:title', s.me && s.participant.id !== s.me.id
+      ? `Enquête faite par ${s.name} pour ${s.participant.title} le ${today()}`
+      : `Enquête faite par ${s.name} le ${today()}`),
     'artinq:hasParticipant': res('artinq:hasParticipant', s.participant.id),
   });
   setSurvey({ id: item['o:id'], title: item['o:title'] });
@@ -628,40 +1113,512 @@ async function ensurePassation() {
   renderExercises();
 }
 
+// ─────────────────────────────────────────────────────────────
+// Exercices de l'enquête : ordre 1, 2.a, 2.b, 3.a … 13 (et pas 13 avant 2.a)
+// ─────────────────────────────────────────────────────────────
+function exKey(t) {
+  const m = String(t).match(/(\d+)(?:\.([a-z]))?/i);
+  return m ? [+m[1], (m[2] || '').toLowerCase()] : [999, ''];
+}
+const byExercise = (a, b) => { const x = exKey(a['o:title']), y = exKey(b['o:title']); return x[0] - y[0] || x[1].localeCompare(y[1]); };
+
 async function renderExercises() {
   const box = $('#exercises'), s = state.session;
+  renderCrumbs();
+  renderGuide();
   if (!box) return;
   if (!s.survey) { box.innerHTML = `<p class="hint">${T('pickSurvey')}</p>`; return; }
   box.innerHTML = `<p class="hint">${T('loadingEx')}</p>`;
   try {
     const [exercises, passations] = await Promise.all([findItems('Exercice', []), passationsOf(s.survey.id)]);
-    const doneIds = new Set(passations.map(p => (valueOf(p, 'artinq:porteSur') || {}).value_resource_id));
-    exercises.sort((a, b) => exerciseNum(a['o:title']).localeCompare(exerciseNum(b['o:title']), 'fr', { numeric: true }));
+    const doneIds = new Set(passations.map(p => linkId(p, 'artinq:porteSur')));
+    exercises.sort(byExercise);
     const params = `enquete=${s.survey.id}&participant=${s.participant.id}&lang=${LANG}`;
     const mine = exercises.find(e => e['o:id'] === EXERCISE_ID) || {};
     const related = new Set((mine['dcterms:relation'] || []).map(v => v.value_resource_id));
     exercises.forEach(e => { if ((e['dcterms:relation'] || []).some(v => v.value_resource_id === EXERCISE_ID)) related.add(e['o:id']); });
-    const line = (e) => {
+    const done = exercises.filter(e => doneIds.has(e['o:id'])).length;
+    box.innerHTML = `<p class="hint">${T('exIntro')} — <strong>${done} / ${exercises.length}</strong> ${T('exDone')}</p><ul class="exos">${exercises.map(e => {
       const ex = valueOf(e, 'artinq:aPourExemple');
       const url = ex ? (ex['@id'] || ex['@value']) : '';
-      const link = url ? `<a href="${esc(url + (url.includes('?') ? '&' : '?') + params)}">${esc(e['o:title'])}</a>` : esc(e['o:title']);
+      const here = e['o:id'] === EXERCISE_ID;
       const author = valueOf(e, 'bibo:editor');
-      const tag = e['o:id'] === EXERCISE_ID ? ' <span class="badge">' + T('thisEx') + '</span>'
-        : related.has(e['o:id']) ? ' <span class="badge">' + T('related') + '</span>' : '';
-      return `<li style="padding:.3rem 0">${link}${tag}${author ? ` <span class="hint">· ${esc(author['@value'])}</span>` : ''}</li>`;
+      const tags = (here ? ` <span class="badge here">${T('current')}</span>` : '') + (related.has(e['o:id']) ? ` <span class="badge rel">${T('related')}</span>` : '');
+      const open = here ? `<button class="small primary" data-here>${T('open')}</button>`
+        : url ? `<a class="btn small" href="${esc(url + (url.includes('?') ? '&' : '?') + params)}">${T('open')}</a>` : '';
+      return `<li class="exo${here ? ' current' : related.has(e['o:id']) ? ' related' : ''}">
+        <div><strong>${esc(e['o:title'])}</strong>${tags}${author ? `<div class="by">${esc(author['@value'])}</div>` : ''}</div>
+        <span class="badge ${doneIds.has(e['o:id']) ? 'done' : ''}">${doneIds.has(e['o:id']) ? T('statusDone') : T('statusTodo')}</span>${open}</li>`;
+    }).join('')}</ul>`;
+    const b = box.querySelector('[data-here]');
+    if (b) b.onclick = () => { setMode('guide'); $('#guideView').scrollIntoView({ behavior: 'smooth' }); };
+  } catch (e) { box.innerHTML = `<p class="hint">${esc(e.message)}</p>`; }
+}
+
+// fil d'Ariane : exercice en cours · enquête · participant
+function renderCrumbs() {
+  const s = state.session, c = $('#crumbs');
+  if (!c) return;
+  c.innerHTML = `<span>${T('youAreIn')} <strong>${T('exNum')} — Subtracting the Machine</strong> <span class="badge here">${T('current')}</span></span>` +
+    (s && s.survey ? `<span>${T('survey')} : <strong>${esc(s.survey.title)}</strong></span>` : `<span>${T('noSurveyYet')}</span>`) +
+    (s && s.participant ? `<span>${T('participant')} : <strong>${esc(s.participant.title)}</strong></span>` : '');
+}
+
+// trois modes : faire l'exercice (guidé), mes données (CRUD), vocabulaire proche
+function setMode(mode) {
+  try { localStorage.setItem('artinq_mode', mode); } catch {}
+  ['guide', 'data', 'similar'].forEach(m => {
+    $('#mode' + m[0].toUpperCase() + m.slice(1)).setAttribute('aria-pressed', String(m === mode));
+  });
+  $('#guideView').hidden = mode !== 'guide';
+  $('#dataView').hidden = mode !== 'data';
+  $('#similarView').hidden = mode !== 'similar';
+  if (mode === 'guide') renderGuide();
+  if (mode === 'similar') renderSimilar();
+  if (mode === 'data') selectClass(state.current);
+}
+
+// ─────────────────────────────────────────────────────────────
+// Mode guidé : l'exercice étape par étape (mode écriture)
+//   1 LLM · 2 Conversation · 3 Échange · 4 Lexique · 5 Substitution · 6 Évaluation · 7 Réflexion · 8 Bilan
+// ─────────────────────────────────────────────────────────────
+const STEPS = ['llm', 'conv', 'ech', 'lex', 'sub', 'eval', 'refl', 'end'];
+const G = { step: 0 };
+const guideKey = () => 'artinq_guide_' + ((state.session && state.session.survey) ? state.session.survey.id : 'none');
+const saveGuide = () => store.set(guideKey(), G);
+function loadGuide() {
+  Object.keys(G).forEach(k => delete G[k]);
+  Object.assign(G, { step: 0 }, store.get(guideKey()) || {});
+}
+
+const ownFilter = (term, id) => (i) => linkId(i, term) === id;
+async function own(cls) { return fetchItemsOfClass(cls); }
+async function common(cls) { return fetchItemsOfClass(cls); }
+
+// création d'un item de l'exercice (modèle Ex5, créateur = participant) puis passation
+async function make(cls, values) {
+  const item = await createItem(cls, values, { template: true });
+  ensurePassation().catch(() => {});
+  return item;
+}
+
+function guideFrame(i, body, { next = true, nextLabel = T('next'), back = true } = {}) {
+  const steps = STEPS.map((k, n) => {
+    const st = n < G.step ? 'done' : n === i ? 'current' : '';
+    const lbl = `${n + 1}<span>. ${T('st_' + k)}</span>`;
+    return `<li class="${st}">${n < G.step || n === i ? `<button data-go="${n}">${lbl}</button>` : lbl}</li>`;
+  }).join('');
+  return `<ol class="steps" aria-label="${T('progress')}">${steps}</ol>
+    <p class="kicker">${T('stepX')} ${i + 1} / ${STEPS.length}</p>
+    <h2>${T('st_' + STEPS[i] + '_t')}</h2><p class="lead">${T('st_' + STEPS[i] + '_d')}</p>
+    ${body}
+    <div class="nav">${back && i > 0 ? `<button class="quiet" id="gBack">← ${T('back')}</button>` : '<span></span>'}
+    ${next ? `<button class="primary" id="gNext">${nextLabel} →</button>` : ''}</div>`;
+}
+function goStep(n) { G.step = Math.max(0, Math.min(STEPS.length - 1, n)); saveGuide(); renderGuide(); $('#guideView').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function wireFrame(root, onNext) {
+  root.querySelectorAll('.steps [data-go]').forEach(b => b.onclick = () => { G.step = Math.max(G.step, +b.dataset.go); goStep(+b.dataset.go); });
+  const back = root.querySelector('#gBack'); if (back) back.onclick = () => goStep(G.step - 1);
+  const next = root.querySelector('#gNext');
+  if (next && onNext) next.onclick = async () => {
+    const form = root.querySelector('#gForm');
+    if (form && !form.hidden) { form.classList.add('touched'); if (!form.reportValidity()) return; }
+    next.disabled = true;
+    try { if (await onNext() !== false) goStep(G.step + 1); }
+    catch (e) { flash(e.message, 'err'); }
+    finally { next.disabled = false; }
+  };
+}
+// choisir un item existant ou en créer un nouveau
+function choicesHtml(items, selected, sub) {
+  return `<div class="choices">${items.map(i => `<button type="button" class="choice${i['o:id'] === selected ? ' on' : ''}" data-pick="${i['o:id']}">
+    <strong>${esc(titleOf(i))}</strong>${sub ? `<small>${esc(sub(i))}</small>` : ''}</button>`).join('')}
+    <button type="button" class="choice${selected === 'new' ? ' on' : ''}" data-pick="new"><strong>＋ ${T('addNew')}</strong><small>${T('addNewHint')}</small></button></div>`;
+}
+function wireChoices(root, onPick) {
+  root.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
+    root.querySelectorAll('[data-pick]').forEach(x => x.classList.toggle('on', x === b));
+    onPick(b.dataset.pick === 'new' ? 'new' : +b.dataset.pick);
+  });
+}
+
+async function renderGuide() {
+  const box = $('#guideView'), s = state.session;
+  if (!box || box.hidden) return;
+  if (!s) { box.innerHTML = `<p class="empty">${T('wLogin')}</p>`; return; }
+  if (!s.survey) { box.innerHTML = `<h2>${T('modeGuideTitle')}</h2><p class="lead">${T('wNeedSurvey')}</p>`; return; }
+  if (!s.canWrite) { box.innerHTML = `<h2>${T('modeGuideTitle')}</h2><p class="lead">${T('wReadOnly')}</p>`; return; }
+  if (G._survey !== s.survey.id) { loadGuide(); G._survey = s.survey.id; }
+  box.innerHTML = `<p class="hint">${T('loading')}</p>`;
+  try { await STEP_RENDER[STEPS[G.step]](box); } catch (e) { box.innerHTML = `<p class="hint">${esc(e.message)}</p>`; }
+}
+
+const STEP_RENDER = {
+  // 1. le LLM utilisé (liste commune à tous les exercices)
+  async llm(box) {
+    const llms = await busy(T('wLoading'), () => common('LLM'));
+    let pick = G.llm ? G.llm.id : null;
+    const body = `${choicesHtml(llms, pick, i => [litVal(i, 'artinq:version'), litVal(i, 'artinq:fournisseur')].filter(Boolean).join(' · '))}
+      <form id="gForm" hidden>
+        <label for="gName">${T('llmName')} <span class="req">*</span></label>
+        <input id="gName" list="gNames" maxlength="80" placeholder="ChatGPT, Claude, Mistral…">
+        <datalist id="gNames">${['ChatGPT', 'Claude', 'Mistral Le Chat', 'Gemini', 'Copilot', 'Llama', 'DeepSeek', 'Perplexity'].map(n => `<option value="${n}">`).join('')}</datalist>
+        <p class="hint">${T('h_llmName')}</p>
+        <label for="gVersion">${T('fVersion')}</label><input id="gVersion" maxlength="40" placeholder="4o, 3.5 Sonnet…">
+        <p class="hint">${T('h_version')}</p>
+      </form>`;
+    box.innerHTML = guideFrame(0, body);
+    const form = box.querySelector('#gForm');
+    wireChoices(box, (v) => { pick = v; form.hidden = v !== 'new'; box.querySelector('#gName').required = v === 'new'; });
+    wireFrame(box, async () => {
+      if (!pick) { flash(T('wPick'), 'err'); return false; }
+      if (pick === 'new') {
+        const name = box.querySelector('#gName').value.trim();
+        const provider = { chatgpt: 'OpenAI', claude: 'Anthropic', mistral: 'Mistral AI', gemini: 'Google', copilot: 'Microsoft', llama: 'Meta' }[name.toLowerCase().split(' ')[0]] || '';
+        const exists = llms.find(i => titleOf(i).toLowerCase() === name.toLowerCase());
+        const item = exists || await busy(T('wSaving'), () => make('LLM', {
+          'dcterms:title': lit('dcterms:title', name),
+          'artinq:version': box.querySelector('#gVersion').value.trim() ? lit('artinq:version', box.querySelector('#gVersion').value.trim()) : null,
+          'artinq:fournisseur': provider ? lit('artinq:fournisseur', provider) : null,
+        }));
+        G.llm = { id: item['o:id'], title: titleOf(item) };
+      } else {
+        G.llm = { id: pick, title: titleOf(llms.find(i => i['o:id'] === pick)) };
+      }
+    });
+  },
+
+  // 2. la conversation (4 au total)
+  async conv(box) {
+    const convs = (await busy(T('wLoading'), () => own('Conversation')));
+    let pick = G.conv ? G.conv.id : null;
+    const body = `<p class="note">${T('wConvCount').replace('{n}', convs.length)}</p>
+      ${choicesHtml(convs, pick, i => litVal(i, 'artinq:date'))}
+      <form id="gForm" hidden>
+        <label for="gTitle">${T('convTitle')} <span class="req">*</span></label>
+        <input id="gTitle" maxlength="200" minlength="3" placeholder="${T('convPh')}">
+        <p class="hint">${T('h_convTitle')}</p>
+        <label for="gDate">${T('fDate')}</label><input id="gDate" type="date" max="${todayISO()}" value="${todayISO()}">
+        <p class="hint">${T('h_date')}</p>
+      </form>`;
+    box.innerHTML = guideFrame(1, body);
+    const form = box.querySelector('#gForm');
+    wireChoices(box, (v) => { pick = v; form.hidden = v !== 'new'; box.querySelector('#gTitle').required = v === 'new'; });
+    wireFrame(box, async () => {
+      if (!pick) { flash(T('wPick'), 'err'); return false; }
+      if (pick === 'new') {
+        const s = state.session;
+        const item = await busy(T('wSaving'), () => make('Conversation', {
+          'dcterms:title': lit('dcterms:title', box.querySelector('#gTitle').value.trim()),
+          'artinq:date': lit('artinq:date', box.querySelector('#gDate').value || todayISO()),
+          'artinq:realiseePar': res('artinq:realiseePar', s.participant.id),
+          'artinq:utiliseLLM': G.llm ? res('artinq:utiliseLLM', G.llm.id) : null,
+        }));
+        G.conv = { id: item['o:id'], title: titleOf(item) };
+      } else {
+        G.conv = { id: pick, title: titleOf(convs.find(i => i['o:id'] === pick)) };
+      }
+      delete G.ech;
+    });
+  },
+
+  // 3. l'échange : bulle User + bulle LLM
+  async ech(box) {
+    if (!G.conv) return goStep(1);
+    const echs = (await busy(T('wLoading'), () => own('Echange'))).filter(ownFilter('artinq:aPourConversation', G.conv.id));
+    let pick = G.ech ? G.ech.id : (echs.length ? null : 'new');
+    const body = `<p class="note">${T('c_Conversation')} : <strong>${esc(G.conv.title)}</strong></p>
+      ${echs.length ? choicesHtml(echs, pick, i => litVal(i, 'artinq:extraitUtilisateur').slice(0, 60)) : ''}
+      <form id="gForm" ${pick === 'new' ? '' : 'hidden'}>
+        <label for="gUser">${T('fUser')} <span class="req">*</span></label>
+        <textarea id="gUser" minlength="3" maxlength="4000" ${pick === 'new' ? 'required' : ''}></textarea>
+        <div class="tools">${dictateBtn('gUser')}<span class="counter" data-count="gUser"></span></div>
+        <p class="hint">${T('h_user')}</p>
+        <label for="gLlm">${T('fLlm')} <span class="req">*</span></label>
+        <textarea id="gLlm" minlength="3" maxlength="4000" ${pick === 'new' ? 'required' : ''}></textarea>
+        <div class="tools">${dictateBtn('gLlm')}<span class="counter" data-count="gLlm"></span></div>
+        <p class="hint">${T('h_llm')}</p>
+        <p class="hint">${T('wNumAuto').replace('{n}', echs.length + 1)}</p>
+      </form>`;
+    box.innerHTML = guideFrame(2, body);
+    const form = box.querySelector('#gForm');
+    wireDictation(box); wireCounters(box);
+    wireChoices(box, (v) => {
+      pick = v; form.hidden = v !== 'new';
+      box.querySelector('#gUser').required = box.querySelector('#gLlm').required = v === 'new';
+    });
+    wireFrame(box, async () => {
+      if (!pick) { flash(T('wPick'), 'err'); return false; }
+      if (pick === 'new') {
+        const n = echs.length + 1, u = box.querySelector('#gUser').value.trim(), l = box.querySelector('#gLlm').value.trim();
+        const item = await busy(T('wSaving'), () => make('Echange', {
+          'dcterms:title': lit('dcterms:title', `${T('c_Echange')} ${n} — ${G.conv.title}`),
+          'artinq:aPourConversation': res('artinq:aPourConversation', G.conv.id),
+          'artinq:numero': lit('artinq:numero', String(n)),
+          'artinq:extraitUtilisateur': lit('artinq:extraitUtilisateur', u),
+          'artinq:extraitLLM': lit('artinq:extraitLLM', l),
+        }));
+        G.ech = { id: item['o:id'], title: titleOf(item), user: u, llm: l };
+      } else {
+        const e = echs.find(i => i['o:id'] === pick);
+        G.ech = { id: pick, title: titleOf(e), user: litVal(e, 'artinq:extraitUtilisateur'), llm: litVal(e, 'artinq:extraitLLM') };
+      }
+    });
+  },
+
+  // 4. le lexique : mots pour me désigner, mots pour désigner l'IA (liste commune)
+  async lex(box) {
+    const terms = await busy(T('wLoading'), () => common('Terme'));
+    const mineIds = new Set(G.terms || []);
+    const col = (type, sugg) => {
+      const list = terms.filter(t => itemType(t) === type);
+      const chosen = list.filter(t => mineIds.has(t['o:id']));
+      return `<div><h3>${T(type === 'UTILISATEUR' ? 'lexUser' : 'lexLlm')}</h3>
+        <div class="chips">${chosen.map(t => `<span class="chip">${esc(titleOf(t))}</span>`).join('') || `<span class="hint">${T('lexNone')}</span>`}</div>
+        <div class="inline-add"><input id="add-${type}" list="dl-${type}" maxlength="80" placeholder="${T('lexPh')}">
+          <datalist id="dl-${type}">${list.map(t => `<option value="${esc(titleOf(t))}">`).join('')}</datalist>
+          <button type="button" class="small" data-add="${type}">${T('add')}</button></div>
+        <p class="hint">${T('lexIdeas')}</p>
+        <div class="chips">${sugg.map(x => `<button type="button" class="chip add" data-sugg="${type}">${esc(x)}</button>`).join('')}</div></div>`;
     };
-    const done = exercises.filter(e => doneIds.has(e['o:id'])), todo = exercises.filter(e => !doneIds.has(e['o:id']));
-    box.innerHTML = `<div class="grid">
-      <div><h3>✅ ${T('done')} (${done.length})</h3><ul style="margin:0;padding-left:1.1rem">${done.map(line).join('') || `<li class="hint">${T('noneYet')}</li>`}</ul></div>
-      <div><h3>⏳ ${T('todo')} (${todo.length})</h3><ul style="margin:0;padding-left:1.1rem">${todo.map(line).join('') || `<li class="hint">${T('allDone')}</li>`}</ul></div>
-    </div>`;
-  } catch (e) { box.innerHTML = `<p class="hint">Exercices indisponibles : ${esc(e.message)}</p>`; }
+    const body = `<div class="cols">${col('UTILISATEUR', T('suggUser').split('|'))}${col('LLM', T('suggLlm').split('|'))}</div>
+      <p class="hint">${T('lexShared')}</p>`;
+    box.innerHTML = guideFrame(3, body);
+    const add = async (type, value) => {
+      const v = value.trim();
+      if (!v) return;
+      const exists = terms.find(t => titleOf(t).toLowerCase() === v.toLowerCase() && (!itemType(t) || itemType(t) === type));
+      const item = exists || await busy(T('wSaving'), () => make('Terme', { 'dcterms:title': lit('dcterms:title', v), 'artinq:type': lit('artinq:type', type) }));
+      G.terms = Array.from(new Set([...(G.terms || []), item['o:id']]));
+      saveGuide(); renderGuide();
+    };
+    box.querySelectorAll('[data-add]').forEach(b => b.onclick = () => add(b.dataset.add, box.querySelector('#add-' + b.dataset.add).value).catch(e => flash(e.message, 'err')));
+    box.querySelectorAll('[data-sugg]').forEach(b => b.onclick = () => add(b.dataset.sugg, b.textContent).catch(e => flash(e.message, 'err')));
+    box.querySelectorAll('.inline-add input').forEach(inp => inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); inp.nextElementSibling.nextElementSibling.click(); } });
+    wireFrame(box, async () => {
+      const chosen = terms.filter(t => mineIds.has(t['o:id']));
+      if (!chosen.some(t => itemType(t) === 'UTILISATEUR') || !chosen.some(t => itemType(t) === 'LLM')) { flash(T('lexNeed'), 'err'); return false; }
+    });
+  },
+
+  // 5. la substitution : jusqu'à 3 tours sur l'échange
+  async sub(box) {
+    if (!G.ech) return goStep(2);
+    const [terms, subsAll] = await busy(T('wLoading'), () => Promise.all([common('Terme'), own('Substitution')]));
+    const subs = subsAll.filter(ownFilter('artinq:pourEchange', G.ech.id));
+    const mineIds = new Set(G.terms || []);
+    const pool = (type) => terms.filter(t => itemType(t) === type).sort((a, b) => (mineIds.has(b['o:id']) - mineIds.has(a['o:id'])));
+    const name = (id) => titleOf(terms.find(t => t['o:id'] === id)) || '?';
+    const tour = subs.length + 1;
+    const opts = (type) => pool(type).map(t => `<option value="${t['o:id']}">${esc(titleOf(t))}${mineIds.has(t['o:id']) ? ' ★' : ''}</option>`).join('');
+    const done = subs.map(x => `<li>${esc(T('o_tour' + (litVal(x, 'artinq:ordre') || '1')))} : <strong>${esc(name(linkId(x, 'artinq:roleUtilisateur')))}</strong> ↔ <strong>${esc(name(linkId(x, 'artinq:roleLLM')))}</strong>${litVal(x, 'artinq:estFinal') === 'oui' ? ` <span class="badge done">${T('final')}</span>` : ''}</li>`).join('');
+    const finished = subs.some(x => litVal(x, 'artinq:estFinal') === 'oui') || subs.length >= 3;
+    const body = `<div class="bubble user" id="pUser"><b id="pUserRole">User</b>${esc(G.ech.user)}</div>
+      <div class="bubble llm" id="pLlm"><b id="pLlmRole">LLM</b>${esc(G.ech.llm)}</div>
+      ${done ? `<h3>${T('toursDone')}</h3><ul>${done}</ul>` : ''}
+      ${finished ? `<p class="note">${T('subFinished')}</p>` : `
+      <form id="gForm">
+        <h3>${T('o_tour' + tour)}</h3>
+        <div class="cols">
+          <div><label for="gRu">${T('fRoleUser')} <span class="req">*</span></label>
+            <select id="gRu" required><option value=""></option>${opts('UTILISATEUR')}</select>
+            <div class="inline-add"><input id="gRuNew" maxlength="80" placeholder="${T('newRole')}"><button type="button" class="small" data-newrole="UTILISATEUR">${T('add')}</button></div>
+            <p class="hint">${T('h_roleUser')}</p></div>
+          <div><label for="gRl">${T('fRoleLlm')} <span class="req">*</span></label>
+            <select id="gRl" required><option value=""></option>${opts('LLM')}</select>
+            <div class="inline-add"><input id="gRlNew" maxlength="80" placeholder="${T('newRole')}"><button type="button" class="small" data-newrole="LLM">${T('add')}</button></div>
+            <p class="hint">${T('h_roleLLM')}</p></div>
+        </div>
+        <label for="gJ">${T('fJustif')} <span class="req">*</span></label>
+        <textarea id="gJ" required minlength="3" maxlength="2000"></textarea>
+        <div class="tools">${dictateBtn('gJ')}<span class="counter" data-count="gJ"></span></div>
+        <p class="hint">${T('h_justif')}</p>
+        <label>${T('fVerdict')}</label>
+        <div class="yn"><label><input type="radio" name="verdict" value="final" required> ${T('vFinal')}</label>
+          <label><input type="radio" name="verdict" value="again"> ${T('vAgain')}</label></div>
+      </form>`}`;
+    box.innerHTML = guideFrame(4, body, { nextLabel: finished ? T('next') : T('saveTour') });
+    wireDictation(box); wireCounters(box);
+    const ru = box.querySelector('#gRu'), rl = box.querySelector('#gRl');
+    const preview = () => {
+      if (!ru) return;
+      box.querySelector('#pUserRole').textContent = ru.value ? name(+ru.value) : 'User';
+      box.querySelector('#pLlmRole').textContent = rl.value ? name(+rl.value) : 'LLM';
+    };
+    if (ru) { ru.onchange = rl.onchange = preview; }
+    // ajouter un nouveau rôle directement ici (il rejoint la liste commune des termes)
+    box.querySelectorAll('[data-newrole]').forEach(b => b.onclick = async () => {
+      const type = b.dataset.newrole, inp = box.querySelector(type === 'LLM' ? '#gRlNew' : '#gRuNew'), v = inp.value.trim();
+      if (!v) return inp.focus();
+      try {
+        const exists = terms.find(t => titleOf(t).toLowerCase() === v.toLowerCase() && itemType(t) === type);
+        const item = exists || await busy(T('wSaving'), () => make('Terme', { 'dcterms:title': lit('dcterms:title', v), 'artinq:type': lit('artinq:type', type) }));
+        if (!exists) terms.push(item);
+        G.terms = Array.from(new Set([...(G.terms || []), item['o:id']])); saveGuide();
+        const sel = type === 'LLM' ? rl : ru;
+        if (!sel.querySelector(`option[value="${item['o:id']}"]`)) sel.insertAdjacentHTML('beforeend', `<option value="${item['o:id']}">${esc(v)} ★</option>`);
+        sel.value = item['o:id']; inp.value = ''; preview();
+      } catch (e) { flash(e.message, 'err'); }
+    });
+    wireFrame(box, async () => {
+      if (finished) return;
+      const verdict = box.querySelector('input[name="verdict"]:checked').value;
+      const tourLabel = T('o_tour' + tour);
+      await busy(T('wSaving'), () => make('Substitution', {
+        'dcterms:title': lit('dcterms:title', `${tourLabel} — ${G.ech.title}`),
+        'artinq:pourEchange': res('artinq:pourEchange', G.ech.id),
+        'artinq:ordre': lit('artinq:ordre', String(tour)),
+        'artinq:roleUtilisateur': res('artinq:roleUtilisateur', +ru.value),
+        'artinq:roleLLM': res('artinq:roleLLM', +rl.value),
+        'artinq:justification': lit('artinq:justification', box.querySelector('#gJ').value.trim()),
+        'artinq:estFinal': lit('artinq:estFinal', verdict === 'final' || tour >= 3 ? 'oui' : 'non'),
+        'artinq:aRaffiner': lit('artinq:aRaffiner', verdict === 'again' && tour < 3 ? 'oui' : 'non'),
+      }));
+      flash(T('tourSaved'));
+      if (verdict === 'again' && tour < 3) { renderGuide(); return false; }   // nouveau tour sur la même étape
+    });
+  },
+
+  // 6. l'évaluation des termes utilisés
+  async eval(box) {
+    if (!G.ech) return goStep(2);
+    const [terms, subsAll, evals] = await busy(T('wLoading'), () => Promise.all([common('Terme'), own('Substitution'), own('Evaluation')]));
+    const used = Array.from(new Set(subsAll.filter(ownFilter('artinq:pourEchange', G.ech.id))
+      .flatMap(x => [linkId(x, 'artinq:roleUtilisateur'), linkId(x, 'artinq:roleLLM')]).filter(Boolean)));
+    const evalOf = (id) => evals.find(e => linkId(e, 'artinq:evalueTerme') === id);
+    const yn = (name) => `<div class="yn"><label><input type="radio" name="${name}" value="oui" required> ${T('yes')}</label><label><input type="radio" name="${name}" value="non"> ${T('no')}</label></div>`;
+    const card = (id) => {
+      const t = terms.find(x => x['o:id'] === id), e = evalOf(id);
+      if (e) return `<div class="note"><strong>${esc(titleOf(t))}</strong> <span class="badge done">${T('evaluated')}</span>
+        — ${T('fAdequat')} ${esc(T(litVal(e, 'artinq:adequat') === 'oui' ? 'yes' : 'no'))} · ${T('fEtrange')} ${esc(T(litVal(e, 'artinq:etrange') === 'oui' ? 'yes' : 'no'))} · ${T('fTon')} ${esc(T(litVal(e, 'artinq:correspondTon') === 'oui' ? 'yes' : 'no'))}</div>`;
+      return `<form class="card" data-eval="${id}" style="margin:10px 0"><h3 style="margin-top:0">« ${esc(titleOf(t))} »</h3>
+        <label>${T('fAdequat')}</label>${yn('a' + id)}<p class="hint">${T('h_adequat')}</p>
+        <label>${T('fEtrange')}</label>${yn('e' + id)}<p class="hint">${T('h_etrange')}</p>
+        <label>${T('fTon')}</label>${yn('t' + id)}<p class="hint">${T('h_ton')}</p>
+        <label for="j${id}">${T('fJustif')}</label><textarea id="j${id}" maxlength="2000"></textarea>
+        <div class="tools">${dictateBtn('j' + id)}</div>
+        <p class="row" style="margin-top:8px"><button type="submit" class="primary small">${T('saveEval')}</button></p></form>`;
+    };
+    const body = used.length ? used.map(card).join('') : `<p class="note">${T('evalNone')}</p>`;
+    box.innerHTML = guideFrame(5, body);
+    wireDictation(box);
+    box.querySelectorAll('form[data-eval]').forEach(f => f.onsubmit = async (e) => {
+      e.preventDefault(); f.classList.add('touched'); if (!f.reportValidity()) return;
+      const id = +f.dataset.eval, t = terms.find(x => x['o:id'] === id);
+      const v = (n) => f.querySelector(`input[name="${n}${id}"]:checked`).value;
+      try {
+        const item = await busy(T('wSaving'), () => make('Evaluation', {
+          'dcterms:title': lit('dcterms:title', `${T('c_Evaluation')} — ${titleOf(t)}`),
+          'artinq:evalueTerme': res('artinq:evalueTerme', id),
+          'artinq:adequat': lit('artinq:adequat', v('a')), 'artinq:etrange': lit('artinq:etrange', v('e')),
+          'artinq:correspondTon': lit('artinq:correspondTon', v('t')),
+          'artinq:justification': f.querySelector('textarea').value.trim() ? lit('artinq:justification', f.querySelector('textarea').value.trim()) : null,
+        }));
+        G.lastEval = item['o:id']; saveGuide(); flash(T('created')); renderGuide();
+      } catch (err) { flash(err.message, 'err'); }
+    });
+    wireFrame(box, async () => {});
+  },
+
+  // 7. la réflexion finale (Ex5b)
+  async refl(box) {
+    const body = `<ul class="hint">${T('reflQ').split('|').map(q => `<li>${esc(q)}</li>`).join('')}</ul>
+      <form id="gForm"><label for="gText">${T('fReflexion')} <span class="req">*</span></label>
+        <textarea id="gText" required minlength="20" maxlength="8000" style="min-height:160px"></textarea>
+        <div class="tools">${dictateBtn('gText')}<span class="counter" data-count="gText"></span></div>
+        <p class="hint">${T('h_texte')}</p></form>`;
+    box.innerHTML = guideFrame(6, body, { nextLabel: T('finish') });
+    wireDictation(box); wireCounters(box);
+    wireFrame(box, async () => {
+      const s = state.session;
+      await busy(T('wSaving'), () => make('Reflexion', {
+        'dcterms:title': lit('dcterms:title', `${T('c_Reflexion')} — ${s.participant.title} — ${today()}`),
+        'artinq:texte': lit('artinq:texte', box.querySelector('#gText').value.trim()),
+        'artinq:realiseePar': res('artinq:realiseePar', s.participant.id),
+        'artinq:aPourEvaluation': G.lastEval ? res('artinq:aPourEvaluation', G.lastEval) : null,
+      }));
+    });
+  },
+
+  // 8. bilan
+  async end(box) {
+    const convs = await busy(T('wLoading'), () => own('Conversation'));
+    const body = `<p class="note">✅ ${T('endDone')}</p>
+      <ul><li>${T('c_LLM')} : <strong>${esc(G.llm ? G.llm.title : '—')}</strong></li>
+      <li>${T('c_Conversation')} : <strong>${esc(G.conv ? G.conv.title : '—')}</strong> (${convs.length} / 4)</li>
+      <li>${T('c_Echange')} : <strong>${esc(G.ech ? G.ech.title : '—')}</strong></li></ul>
+      <p class="row">${convs.length < 4 ? `<button class="primary" id="gMore">${T('anotherConv')}</button>` : ''}
+        <button class="quiet" id="gData">${T('seeData')}</button>
+        <button class="quiet" id="gSimilar">${T('modeSimilar')}</button></p>`;
+    box.innerHTML = guideFrame(7, body, { next: false });
+    wireFrame(box, null);
+    const more = box.querySelector('#gMore');
+    if (more) more.onclick = () => { delete G.conv; delete G.ech; G.step = 1; saveGuide(); renderGuide(); };
+    box.querySelector('#gData').onclick = () => setMode('data');
+    box.querySelector('#gSimilar').onclick = () => setMode('similar');
+  },
+};
+
+// ─────────────────────────────────────────────────────────────
+// Vocabulaire proche : qui utilise les mêmes termes que moi ? (sans montrer leurs textes)
+// ─────────────────────────────────────────────────────────────
+async function renderSimilar() {
+  const box = $('#similarView'), s = state.session;
+  if (!box || box.hidden) return;
+  if (!s || !s.participant) { box.innerHTML = `<p class="empty">${T('wLogin')}</p>`; return; }
+  box.innerHTML = `<h2>${T('modeSimilar')}</h2><p class="lead">${T('simIntro')}</p><div id="simBody"><p class="hint">${T('loading')}</p></div>`;
+  try {
+    const { mineTerms, people, termsById } = await busy(T('simLoading'), async () => {
+      const [mySubs, terms] = await Promise.all([own('Substitution'), common('Terme')]);
+      const termsById = new Map(terms.map(t => [t['o:id'], t]));
+      const mineTerms = Array.from(new Set(mySubs.flatMap(x => [linkId(x, 'artinq:roleUtilisateur'), linkId(x, 'artinq:roleLLM')]).filter(Boolean)));
+      const people = new Map();   // participant → termes partagés
+      for (const tid of mineTerms) {
+        for (const term of ['artinq:roleUtilisateur', 'artinq:roleLLM']) {
+          const p = state.propsByTerm[term];
+          if (!p) continue;
+          const found = await api(`items?per_page=500&property[0][property]=${p['o:id']}&property[0][type]=res&property[0][text]=${tid}`);
+          found.forEach(it => {
+            const who = linkId(it, CREATOR);
+            if (!who || who === s.participant.id) return;
+            if (!people.has(who)) people.set(who, new Set());
+            people.get(who).add(tid);
+          });
+        }
+      }
+      return { mineTerms, people, termsById };
+    });
+    const body = $('#simBody');
+    if (!mineTerms.length) { body.innerHTML = `<p class="note">${T('simNoTerms')}</p>`; return; }
+    if (!people.size) { body.innerHTML = `<p class="hint">${T('simMine')} ${mineTerms.map(t => `<span class="chip">${esc(titleOf(termsById.get(t)))}</span>`).join(' ')}</p><p class="note">${T('simNobody')}</p>`; return; }
+    const ranked = Array.from(people.entries()).sort((a, b) => b[1].size - a[1].size);
+    const titles = await Promise.all(ranked.map(([id]) => api('items/' + id).catch(() => null)));
+    body.innerHTML = `<p class="hint">${T('simMine')} ${mineTerms.map(t => `<span class="chip">${esc(titleOf(termsById.get(t)))}</span>`).join(' ')}</p>
+      <ul class="exos">${ranked.map(([id, set], n) => {
+        const p = titles[n] || {};
+        const account = litVal(p, 'foaf:account'), service = litVal(p, 'foaf:accountServiceHomepage');
+        const contact = /github/i.test(service) && account ? `<a class="btn small" href="https://github.com/${encodeURIComponent(account)}" target="_blank" rel="noopener">${T('contact')}</a>`
+          : /cas/i.test(service) && account ? `<span class="hint">${T('contactCas')}</span>` : `<span class="hint">${T('contactNone')}</span>`;
+        return `<li class="exo"><div><strong>${esc(titleOf(p) || '#' + id)}</strong>
+          <div class="by">${set.size} ${T('simShared')} : ${Array.from(set).map(t => esc(titleOf(termsById.get(t)))).join(', ')}</div></div>
+          <span class="badge rel">${set.size}</span>${contact}</li>`;
+      }).join('')}</ul>`;
+  } catch (e) { $('#simBody').innerHTML = `<p class="hint">${esc(e.message)}</p>`; }
 }
 
 async function initSurvey() {
   if (!state.session) return;
-  try { state.session.participant = await ensureParticipant(); }
-  catch (e) { flash('Participant : ' + e.message, 'err'); }
+  try {
+    // on retrouve (ou on crée) le participant de la personne connectée et on récupère son identifiant
+    state.session.participant = state.session.me = await busy(T('wParticipant'), ensureParticipant);
+    const wanted = +new URLSearchParams(location.search).get('participant');
+    if (wanted && wanted !== state.session.me?.id) {
+      // participant transmis par un autre exercice : il doit exister et être de la classe Participant
+      const p = await api('items/' + wanted).catch(() => null);
+      if (p && classOf(p) === 'Participant') state.session.participant = { id: p['o:id'], title: p['o:title'] };
+      else flash(T('badParticipant'), 'err');
+    }
+  } catch (e) { flash('Participant : ' + e.message, 'err'); }
   await renderSurvey();
 }
 
@@ -673,25 +1630,40 @@ async function renderSurvey() {
     box.innerHTML = `<h2>${T('survey')}</h2><p class="hint">${T('noParticipant')}</p>`;
     return;
   }
-  let surveys = [];
-  try { surveys = await surveysOf(s.participant.id); } catch (e) { flash(e.message, 'err'); }
+  if (!s.me) s.me = s.participant;                 // participant de la personne connectée
+  let surveys = [], people = [];
+  try {
+    [surveys, people] = await Promise.all([surveysOf(s.participant.id), fetchItemsOfClass('Participant')]);
+  } catch (e) { flash(e.message, 'err'); }
   const wanted = +new URLSearchParams(location.search).get('enquete');
   const fromLink = wanted && surveys.find(x => x['o:id'] === wanted);
   if (fromLink) setSurvey({ id: fromLink['o:id'], title: fromLink['o:title'] });
   if (s.survey && !surveys.some(x => x['o:id'] === s.survey.id)) s.survey = null;
-  box.innerHTML = `<div class="row spread"><h2>${T('survey')}</h2><span class="hint">${T('participant')} : ${esc(s.participant.title)} (#${s.participant.id})</span></div>
+  if (!people.some(p => p['o:id'] === s.participant.id)) people.unshift({ 'o:id': s.participant.id, 'o:title': s.participant.title });
+  box.innerHTML = `<p class="kicker">${T('step0')}</p><h2>${T('survey')}</h2><p class="hint">${T('surveyHelp')}</p>
+    <label for="participantSelect">${T('surveyFor')}</label>
+    <select id="participantSelect">${people.map(p =>
+      `<option value="${p['o:id']}" ${p['o:id'] === s.participant.id ? 'selected' : ''}>${esc(p['o:title'] || '#' + p['o:id'])}${s.me && p['o:id'] === s.me.id ? ' — ' + T('me') : ''} (#${p['o:id']})</option>`).join('')}</select>
     <div class="row" style="margin-top:.5rem">
       <select id="surveySelect" style="flex:1;width:auto"><option value="">${T('chooseSurvey')}</option>${
         surveys.map(x => `<option value="${x['o:id']}" ${s.survey && s.survey.id === x['o:id'] ? 'selected' : ''}>${esc(x['o:title'])} (#${x['o:id']})</option>`).join('')}</select>
-      <button id="btnNewSurvey" ${s.canWrite ? '' : 'disabled'}>${T('newSurvey')}</button>
+      <button id="btnNewSurvey" class="primary" ${s.canWrite ? '' : 'disabled'}>${T('newSurvey')}</button>
     </div>
-    <div id="exercises" style="margin-top:.8rem"></div>`;
+    <details style="margin-top:12px" open><summary>${T('exList')}</summary><div id="exercises"></div></details>`;
+  $('#participantSelect').onchange = (e) => {
+    const p = people.find(v => v['o:id'] === +e.target.value);
+    if (!p) return;
+    s.participant = { id: p['o:id'], title: p['o:title'] };
+    setSurvey(null);
+    renderWho();
+    renderSurvey();
+  };
   $('#surveySelect').onchange = (e) => {
     const x = surveys.find(v => v['o:id'] === +e.target.value);
     setSurvey(x ? { id: x['o:id'], title: x['o:title'] } : null);
     renderExercises();
   };
-  $('#btnNewSurvey').onclick = () => createSurvey().catch(e => flash(e.message, 'err'));
+  $('#btnNewSurvey').onclick = () => busy(T('wSurvey'), createSurvey).catch(e => flash(e.message, 'err'));
   renderExercises();
 }
 
@@ -707,7 +1679,8 @@ function renderWho() {
       `</span><button id="btnLogout">${T('logout')}</button>`;
   }
   $('#btnLogout').onclick = logout;
-  $('#btnNew').disabled = !(s && s.canWrite);
+  $('#btnNew').disabled = !(s && s.canWrite && s.participant);
+  renderCrumbs();
 }
 
 function logout() {
@@ -744,8 +1717,14 @@ async function fetchItemsOfClass(name) {
   const cls = state.classes[name];
   if (!cls) return [];
   const tpl = state.templates[name];
+  // Participants et LLM sont partagés par tous les exercices : on les liste tous (par classe),
+  // les autres classes sont limitées aux items de l'exercice 5 (par modèle « Ex5 … »)
+  if (SHARED.has(name)) return api(`items?resource_class_id=${cls['o:id']}&per_page=500&sort_by=title&sort_order=asc`);
+  // données de l'exercice : seulement celles du participant (on ne voit pas ce que les autres écrivent)
+  const s = state.session, pc = state.propsByTerm[CREATOR];
+  if (!s || !s.participant || !pc) return [];
   const filter = tpl ? `resource_template_id=${tpl['o:id']}` : `resource_class_id=${cls['o:id']}`;
-  return api(`items?${filter}&per_page=200&sort_by=created&sort_order=desc`);
+  return api(`items?${filter}&property[0][property]=${pc['o:id']}&property[0][type]=res&property[0][text]=${s.participant.id}&per_page=500&sort_by=created&sort_order=desc`);
 }
 
 async function loadList() {
@@ -781,7 +1760,7 @@ async function showItem(id) {
   renderList(id);
   const tpl = state.templates[state.current];
   const terms = tpl ? tpl['o:resource_template_property'].map(p => state.props[p['o:property']['o:id']]['o:term']) : [];
-  const canWrite = state.session && state.session.canWrite;
+  const canWrite = canEdit(item);
 
   let html = `<div class="row spread"><h2>${esc(item['o:title'] || '(sans titre)')}</h2><span class="id">#${item['o:id']}</span></div><dl>`;
   for (const term of terms) {
@@ -794,6 +1773,7 @@ async function showItem(id) {
       return `<button class="link" data-go="${v.value_resource_id}">${esc(v.display_title || '#' + v.value_resource_id)}</button>`;
     }).join('<br>') + '</dd>';
   }
+  if (!canWrite && state.session) html += `</dl><p class="hint"><span class="badge lock">🔒 ${T('readOnlyItem')}</span></p><dl>`;
   html += `</dl><h3>${T('incoming')}</h3><div id="incoming" class="hint">${T('loading')}</div>`;
   if (canWrite) html += `<p class="row" style="margin-top:1rem"><button class="primary" id="btnEdit">${T('edit')}</button><button class="danger" id="btnDel">${T('del')}</button></p>`;
   $('#detail').innerHTML = html;
@@ -857,75 +1837,130 @@ function labelOf(term) {
 // ─────────────────────────────────────────────────────────────
 // Formulaire (CREATE / UPDATE) généré depuis le modèle de ressource
 // ─────────────────────────────────────────────────────────────
+// listes nécessaires aux liens : listes communes (LLM, Terme, Participant) ou mes propres items
+async function listsFor(terms) {
+  const lists = {};
+  for (const term of terms) {
+    const spec = FIELD_SPEC[term] || {};
+    const cls = spec.cls || LINKS[term];
+    if (!cls || lists[cls]) continue;
+    try { lists[cls] = await fetchItemsOfClass(cls); } catch { lists[cls] = []; }
+  }
+  return lists;
+}
+
 async function showForm(item = null) {
   const tpl = state.templates[state.current];
-  if (!tpl) return flash('Modèle de ressource « artinq ' + state.current + ' » introuvable dans Omeka S.', 'err');
+  if (!tpl) return flash('Modèle de ressource « Ex5 ' + state.current + ' » introuvable dans Omeka S.', 'err');
+  if (item && !canEdit(item)) return flash(T('notYours'), 'err');
   const rtps = tpl['o:resource_template_property'];
+  const terms = rtps.map(rtp => state.props[rtp['o:property']['o:id']]['o:term']);
+  const ctx = { lists: await busy(T('wLoading'), () => listsFor(terms)), acMaps: {} };
 
-  // options des listes de liens
-  const options = {};
-  for (const rtp of rtps) {
-    const term = state.props[rtp['o:property']['o:id']]['o:term'];
-    if (LINKS[term] && !options[LINKS[term]]) {
-      try { options[LINKS[term]] = await fetchItemsOfClass(LINKS[term]); } catch { options[LINKS[term]] = []; }
-    }
-  }
-
-  let html = `<h2>${item ? T('edit') : T('newItem')} — ${esc(classLabel(state.current))}</h2><form id="itemForm">`;
+  let html = `<h2>${item ? T('edit') : T('newItem')} — ${esc(classLabel(state.current))}</h2>
+    <p class="hint">${esc(classHint(state.current))}</p><form id="itemForm" novalidate>`;
   rtps.forEach((rtp, n) => {
     const p = state.props[rtp['o:property']['o:id']];
     const term = p['o:term'];
     const label = fieldLabel(term, rtp['o:alternate_label'] || p['o:label']);
-    const req = rtp['o:is_required'];
-    const vals = item ? valuesOf(item, term) : [];
-    const id = 'f' + n;
-    html += `<label for="${id}">${esc(label)} ${req ? '<span class="req">*</span>' : ''}</label>`;
-    if (LINKS[term]) {
-      const cur = vals[0] ? vals[0].value_resource_id : '';
-      html += `<select id="${id}" data-term="${term}" data-kind="res" ${req ? 'required' : ''}><option value="">${T('chooseItem')} ${esc(classLabel(LINKS[term]))} —</option>` +
-        options[LINKS[term]].map(o => `<option value="${o['o:id']}" ${o['o:id'] === cur ? 'selected' : ''}>${esc(o['o:title'])} (#${o['o:id']})</option>`).join('') + '</select>';
-    } else if (YESNO.has(term)) {
-      const cur = vals[0] ? vals[0]['@value'] : '';
-      html += `<select id="${id}" data-term="${term}" data-kind="lit" ${req ? 'required' : ''}><option value=""></option>` +
-        ['oui', 'non'].map(o => `<option ${o === cur ? 'selected' : ''}>${o}</option>`).join('') + '</select>';
-    } else if (LONG.has(term)) {
-      html += `<textarea id="${id}" data-term="${term}" data-kind="lit" ${req ? 'required' : ''}>${esc(vals[0] ? vals[0]['@value'] : '')}</textarea>`;
-    } else {
-      html += `<input id="${id}" data-term="${term}" data-kind="lit" ${req ? 'required' : ''} value="${esc(vals[0] ? vals[0]['@value'] : '')}">`;
-    }
-    if (p['o:comment']) html += `<p class="hint">${esc(p['o:comment'])}</p>`;
+    html += renderField(term, label, rtp['o:is_required'], item ? valuesOf(item, term) : [], ctx, 'f' + n, state.current);
   });
-  html += `<p class="row" style="margin-top:1rem"><button class="primary" type="submit">${item ? T('save') : T('create')}</button><button type="button" id="btnCancel">${T('cancel')}</button></p></form>`;
+  html += `<p class="row" style="margin-top:1rem"><button class="primary" type="submit">${item ? T('save') : T('create')}</button>
+    <button type="button" class="quiet" id="btnCancel">${T('cancel')}</button></p></form>`;
   $('#detail').innerHTML = html;
+  const form = $('#itemForm');
+  wireDictation(form); wireCounters(form);
+  autoFill(form, item);
   $('#btnCancel').onclick = () => item ? showItem(item['o:id']) : ($('#detail').innerHTML = `<p class="empty">${T('cancelled')}</p>`);
-  $('#itemForm').onsubmit = (e) => { e.preventDefault(); saveItem(item, e.target); };
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    form.classList.add('touched');
+    if (!form.reportValidity()) return;
+    saveItem(item, form, ctx);
+  };
 }
 
-function buildPayload(form) {
+// valeurs automatiques : numéro de l'échange et numéro du tour selon ce qui existe déjà
+function autoFill(form, item) {
+  if (item) return;
+  const byTerm = (t) => form.querySelector(`[data-term="${t}"]`);
+  const conv = byTerm('artinq:aPourConversation') || byTerm('artinq:dansConversation');
+  const num = byTerm('artinq:numero');
+  if (conv && num) {
+    const upd = () => {
+      const n = state.items.filter(i => linkId(i, conv.dataset.term) === +conv.value).length;
+      if (conv.value) num.value = n + 1;
+    };
+    conv.addEventListener('change', upd); upd();
+  }
+  const ech = byTerm('artinq:pourEchange') || byTerm('artinq:pourInteraction');
+  const tour = byTerm('artinq:ordre') || byTerm('artinq:tour');
+  if (ech && tour) {
+    const upd = () => {
+      const n = state.items.filter(i => linkId(i, ech.dataset.term) === +ech.value).length;
+      if (ech.value) tour.value = String(Math.min(n + 1, 3));
+    };
+    ech.addEventListener('change', upd); upd();
+  }
+}
+
+// titre automatique quand la case Titre est vide
+function autoTitleFor(form) {
+  const text = (t) => {
+    const el = form.querySelector(`[data-term="${t}"]`);
+    if (!el) return '';
+    if (el.tagName === 'SELECT') return el.value ? el.options[el.selectedIndex].text : '';
+    return el.value.trim();
+  };
+  switch (state.current) {
+    case 'Echange': case 'Interaction':
+      return `${T('c_Echange')} ${text('artinq:numero') || ''} — ${text('artinq:aPourConversation') || text('artinq:dansConversation')}`.trim();
+    case 'Substitution':
+      return `${T('o_tour' + (text('artinq:ordre') || text('artinq:tour') || '1'))} — ${text('artinq:pourEchange') || text('artinq:pourInteraction')}`;
+    case 'Evaluation': case 'EvaluationTerme':
+      return `${T('c_Evaluation')} — ${text('artinq:evalueTerme')}`;
+    case 'Reflexion':
+      return `${T('c_Reflexion')} — ${state.session.participant.title} — ${today()}`;
+    default: return '';
+  }
+}
+
+async function buildPayload(form, ctx) {
   const tpl = state.templates[state.current];
   const cls = state.classes[state.current];
-  const data = {
-    'o:resource_template': { 'o:id': tpl['o:id'] },
-    'o:resource_class': { 'o:id': cls['o:id'] },
-  };
-  form.querySelectorAll('[data-term]').forEach(el => {
-    const term = el.dataset.term, p = state.propsByTerm[term], v = el.value.trim();
-    if (!v) { data[term] = []; return; }
-    data[term] = [el.dataset.kind === 'res'
-      ? { type: 'resource', property_id: p['o:id'], value_resource_id: +v }
-      : { type: 'literal', property_id: p['o:id'], '@value': v }];
-  });
+  const data = { 'o:resource_template': { 'o:id': tpl['o:id'] }, 'o:resource_class': { 'o:id': cls['o:id'] } };
+  for (const el of form.querySelectorAll('[data-term]')) {
+    const term = el.dataset.term, p = state.propsByTerm[term];
+    let v = el.value.trim();
+    if (term === 'dcterms:title' && !v && AUTO_TITLE.has(state.current)) v = autoTitleFor(form);
+    if (!v) { data[term] = []; continue; }
+    if (el.dataset.kind === 'ac') {
+      const id = await resolveAc(el, ctx);
+      data[term] = id ? [{ type: 'resource', property_id: p['o:id'], value_resource_id: id }] : [];
+    } else if (el.dataset.kind === 'res') {
+      data[term] = [{ type: 'resource', property_id: p['o:id'], value_resource_id: +v }];
+    } else {
+      data[term] = [{ type: 'literal', property_id: p['o:id'], '@value': v }];
+    }
+  }
   return data;
 }
 
-async function saveItem(item, form) {
+async function saveItem(item, form, ctx) {
   const btn = form.querySelector('button[type="submit"]');
   btn.disabled = true;
   try {
-    const payload = buildPayload(form);
-    const saved = item
-      ? await api('items/' + item['o:id'], { method: 'PATCH', body: payload })
-      : await api('items', { method: 'POST', body: Object.assign({ 'o:is_public': true }, payload) });
+    const saved = await busy(T('wSaving'), async () => {
+      const payload = await buildPayload(form, ctx);
+      if (item) {
+        // on garde le créateur (dcterms:creator) de l'item
+        if (item[CREATOR]) payload[CREATOR] = item[CREATOR].map(v => ({ type: 'resource', property_id: v.property_id, value_resource_id: v.value_resource_id }));
+        return api('items/' + item['o:id'], { method: 'PATCH', body: payload });
+      }
+      const pc = state.propsByTerm[CREATOR];
+      if (pc && state.session.participant) payload[CREATOR] = [{ type: 'resource', property_id: pc['o:id'], value_resource_id: state.session.participant.id }];
+      return api('items', { method: 'POST', body: Object.assign({ 'o:is_public': true }, payload) });
+    });
     flash(item ? T('modified') : T('created') + ' (#' + saved['o:id'] + ').');
     if (!item) ensurePassation().catch(() => {});   // l'exercice 5 compte comme fait dans l'enquête en cours
     await loadList();
@@ -937,9 +1972,10 @@ async function saveItem(item, form) {
 // Suppression (DELETE)
 // ─────────────────────────────────────────────────────────────
 async function deleteItem(item) {
+  if (!canEdit(item)) return flash(T('notYours'), 'err');
   if (!confirm(T('confirmDel') + ' « ' + item['o:title'] + ' » ?')) return;
   try {
-    await api('items/' + item['o:id'], { method: 'DELETE' });
+    await busy(T('wDeleting'), () => api('items/' + item['o:id'], { method: 'DELETE' }));
     flash(T('deleted'));
     $('#detail').innerHTML = `<p class="empty">${T('deleted')}</p>`;
     await loadList();
@@ -958,10 +1994,18 @@ $('#lang').onchange = async (e) => {
   applyLang();
   if (!$('#appView').hidden) {
     renderWho();
+    renderTabs();
     await renderSurvey();
-    await selectClass(state.current);
+    if (!$('#dataView').hidden) await selectClass(state.current);
+    renderSimilar();
   }
 };
+
+$('#modeGuide').onclick = () => setMode('guide');
+$('#modeData').onclick = () => setMode('data');
+$('#modeSimilar').onclick = () => setMode('similar');
+$('#btnDocs').onclick = showDocs;
+$('#btnConcepts').onclick = showConcepts;
 
 $('#filter').oninput = () => renderList();
 $('#btnRefresh').onclick = loadList;
