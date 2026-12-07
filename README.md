@@ -4,7 +4,7 @@ Exercice 5 du protocole **Artificial Inquiries** (Vademecum, septembre 2025, blo
 
 Auteure : Hakima Lakab (`lakabhakima45-cmd`)
 
-🔗 **Application en ligne :** https://lakabhakima45-cmd.github.io/ArtificialInquiries_5/response.html
+🔗 **Application en ligne :** https://lakab.alwaysdata.net/response.html (l'adresse GitHub Pages redirige vers elle)
 
 ## 1. Description de l'exercice
 
@@ -102,6 +102,44 @@ RewriteCond %{REQUEST_METHOD} OPTIONS
 RewriteRule ^(.*)$ $1 [R=200,L]
 ```
 
-## 7. Utilisation de l'IA
+## 7. Mode d'emploi (version de décembre 2026)
+
+### Avant de commencer
+1. **Se connecter** avec Omeka S (clé API), Google, GitHub ou le CAS Paris 8. La page retrouve le **participant** correspondant (`foaf:account` + `foaf:accountServiceHomepage`) ou le crée s'il n'existe pas.
+2. **Choisir ou créer une enquête** (`artinq:Enquete`, reliée au participant par `artinq:hasParticipant`). On peut aussi mener l'enquête pour une autre personne en choisissant son participant.
+3. La liste des **exercices de l'enquête** s'affiche dans l'ordre du vademecum (1, 2.a, 2.b … 13), avec l'état « fait / à faire », l'exercice **en cours** et les exercices **liés** (`dcterms:relation`). Le bouton « Ouvrir » transmet l'enquête, le participant et la langue (`?enquete=…&participant=…&lang=…`).
+
+### Trois modes
+- **✍️ Faire l'exercice (mode guidé)** : 8 étapes avec une barre de progression : 1. IA → 2. Conversation → 3. Échange → 4. Lexique → 5. Soustraction (jusqu'à 3 tours) → 6. Évaluation → 7. Réflexion → 8. Bilan. Les titres, les numéros, la date et le participant sont remplis automatiquement. Un nouveau rôle (terme) peut être créé pendant la soustraction.
+- **🗂 Mes données** : le CRUD par classe. Chacun ne voit que **ses propres** éléments et ne peut modifier ou supprimer que ceux-là (chaque item créé porte `dcterms:creator` → le participant). Les listes communes (participants, LLM, termes) sont visibles par tous.
+- **🔎 Vocabulaire proche** : les personnes qui utilisent les mêmes termes dans leurs soustractions, sans afficher leurs textes, avec un lien de contact quand il existe (compte GitHub).
+
+### Aides à la saisie
+- Chaque case a un **type contrôlé** (nombre, date, oui/non, liste, texte limité) et une **explication**.
+- **Autocomplétion** sur les listes communes (LLM, termes) avec **création automatique** de l'item s'il n'existe pas encore ; le participant doit exister.
+- **Dictée orale** (bouton 🎤) pour les textes libres (Chrome, Edge, Safari).
+- Une **fenêtre d'attente** s'affiche pendant les traitements longs.
+- Boutons **Concepts** (définition de chaque notion) et **Documentation** (liens) en haut de la page.
+- Interface en **français, anglais** (termes du vademecum) **et espagnol**.
+
+### Concepts
+| Concept | Classe | Rôle |
+|---|---|---|
+| Enquête | `artinq:Enquete` | Dossier d'une personne pour une session, qui regroupe ses exercices |
+| Participant | `artinq:Participant` | La personne enquêtée (compte + service de connexion) |
+| Exercice | `artinq:Exercice` | Un exercice du vademecum (ici le 5) |
+| Passation | `artinq:Passation` | Marque un exercice comme fait : `dcterms:isPartOf` → enquête, `artinq:porteSur` → exercice |
+| LLM | `artinq:LLM` | L'IA utilisée (liste commune) |
+| Conversation | `artinq:Conversation` | Une des 4 conversations avec l'IA |
+| Échange | `artinq:Echange` | Bulle User + bulle LLM tirées d'une conversation |
+| Terme | `artinq:Terme` | Mot de remplacement pour l'utilisateur ou l'IA (lexique commun) |
+| Substitution | `artinq:Substitution` | Un tour de soustraction (3 au maximum) |
+| Évaluation | `artinq:Evaluation` | Jugement sur un terme : adéquat, étrange, adapté au ton |
+| Réflexion | `artinq:Reflexion` | Texte final (Ex5b) |
+
+### Hébergement
+Le serveur de l'Omeka commun n'envoie pas d'en-tête CORS : la page est hébergée sur **alwaysdata** avec `proxy.php` (relais vers l'API), `cas.php`, `github.php` et `google.php` (validation des connexions côté serveur).
+
+## 8. Utilisation de l'IA
 
 Ce travail a été réalisé avec l'aide de l'IA générative **Claude** (Anthropic, modèle Claude Opus 5.5), utilisée pour m'accompagner dans l'installation, la rédaction et la préparation des fichiers. J'ai moi-même installé et configuré Omeka S, importé le vocabulaire et les modèles, créé et vérifié les items de test, configuré GitHub Pages et l'authentification Google, testé l'interface, puis mis le travail en ligne.
