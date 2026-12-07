@@ -122,6 +122,9 @@
   .yn { display: flex; gap: 6px; flex-wrap: wrap; }
   .yn label { font-weight: 400; margin: 0; display: flex; gap: 6px; align-items: center; border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
   .yn input { width: auto; }
+  .yn label:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+  .evalrow { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; display: grid; gap: 8px; }
+  .nav .row { gap: 8px; }
   .inline-add { display: flex; gap: 6px; margin-top: 6px; }
   .inline-add input { flex: 1; }
   .tools { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
@@ -549,6 +552,42 @@ Object.assign(I18N.es, {
   wLoading: 'Cargando…', wSaving: 'Guardando en Omeka S…', youAreIn: 'Estás en', stepX: 'Paso',
 });
 
+// mode guidé simplifié (décembre 2026) : moins d'étapes, moins de cases
+Object.assign(I18N.fr, {
+  st_conv: 'Conversation', st_ech: 'Échange', st_sub: 'Soustraction', st_eval: 'Évaluation', st_refl: 'Réflexion', st_end: 'Bilan',
+  st_conv_t: 'Ta conversation avec l’IA', st_conv_d: 'Choisis une de tes conversations ou ajoute-la (Ex5a en demande 4).',
+  fLlmUsed: 'IA utilisée', dateToday: 'Date : aujourd’hui', dateChange: 'changer',
+  h_ech2: 'Recopie juste le début : quelques lignes suffisent. Le numéro de l’échange est automatique.',
+  st_sub_d: 'Par quels mots remplacer « toi » et « l’IA » dans cet échange ? Clique sur une idée ou tape ton mot.',
+  wordPh: 'Tape un mot ou clique sur une idée', whyOpt: 'Ajouter un pourquoi (facultatif)',
+  keepWords: '✓ Je garde ces mots', tryAgain: '↻ Essayer d’autres mots',
+  lexShared: 'Un nouveau mot rejoint tout seul la liste commune des termes.',
+  st_eval_d: 'Pour chaque mot, coche ce qui est vrai. Rien de coché = non.',
+  evalHelp: 'Adéquat : le mot décrit bien la personne ou l’IA · Étrange : il dérange un peu · Bon ton : il va avec le ton de la réponse.',
+  tAdequat: 'Adéquat', tEtrange: 'Étrange', tTon: 'Bon ton', saveContinue: 'Enregistrer et continuer',
+  acCreated: 'Ajouté à la liste commune :',
+});
+Object.assign(I18N.en, {
+  st_conv: 'Conversation', st_ech: 'Interaction', st_sub: 'Subtraction', st_eval: 'Evaluation', st_refl: 'Reflection', st_end: 'Summary',
+  st_conv_t: 'Your conversation with the AI', st_conv_d: 'Pick one of your conversations or add it (Ex5a asks for 4).',
+  fLlmUsed: 'AI used', dateToday: 'Date: today', dateChange: 'change',
+  h_ech2: 'Copy just the beginning: a few lines are enough. The interaction number is automatic.',
+  st_sub_d: 'Which words could replace “you” and “the AI” in this interaction? Click an idea or type your word.',
+  wordPh: 'Type a word or click an idea', whyOpt: 'Add a why (optional)',
+  keepWords: '✓ I keep these words', tryAgain: '↻ Try other words',
+  lexShared: 'A new word joins the shared list of terms automatically.',
+  st_eval_d: 'For each word, tick what is true. Nothing ticked = no.',
+  evalHelp: 'Accurate: the word describes the person or the AI well · Uncanny: it feels a bit odd · Tone: it matches the tone of the reply.',
+  tAdequat: 'Accurate', tEtrange: 'Uncanny', tTon: 'Tone', saveContinue: 'Save and continue',
+});
+Object.assign(I18N.es, {
+  st_conv: 'Conversación', st_ech: 'Intercambio', st_sub: 'Sustracción', st_eval: 'Evaluación', st_refl: 'Reflexión', st_end: 'Balance',
+  st_conv_t: 'Tu conversación con la IA', fLlmUsed: 'IA utilizada', dateToday: 'Fecha: hoy', dateChange: 'cambiar',
+  wordPh: 'Escribe una palabra o elige una idea', whyOpt: 'Añadir un porqué (opcional)',
+  keepWords: '✓ Me quedo con estas palabras', tryAgain: '↻ Probar otras palabras',
+  tAdequat: 'Adecuado', tEtrange: 'Extraño', tTon: 'Buen tono', saveContinue: 'Guardar y continuar',
+});
+
 // noms des classes et consignes (anglais = termes du vademecum)
 const CLASS_I18N = {
   Participant:  { fr: ['Participants', "La personne qui réalise l'exercice."], en: ['Participants', 'The person doing the exercise.'], es: ['Participantes', 'La persona que realiza el ejercicio.'] },
@@ -677,6 +716,9 @@ const CREATOR = 'dcterms:creator';
 const linkId = (item, term) => ((item && item[term]) || []).map(v => v.value_resource_id).find(Boolean) || null;
 const litVal = (item, term) => (((item && item[term]) || [])[0] || {})['@value'] || '';
 const titleOf = (item) => (item && (item['o:title'] || '')) || '';
+// nom lisible d'un participant : foaf:name s'il existe, sinon son titre « compte - service »
+const pName = (item) => litVal(item, 'foaf:name') || titleOf(item);
+const pLabel = (p) => p ? (p.label || p.title || '') : '';
 const isMine = (item) => {
   const s = state.session;
   return !!(s && s.participant && linkId(item, CREATOR) === s.participant.id);
@@ -1049,14 +1091,20 @@ async function ensureParticipant() {
     ['foaf:accountServiceHomepage', 'eq', acc.service],
   ]);
   let p = found[0];
+  const name = (state.session.name || '').trim();
+  const hasName = name && name !== acc.account;
   if (!p && state.session.canWrite) {
     p = await createItem('Participant', {
       'dcterms:title': lit('dcterms:title', `${acc.account} - ${acc.title}`),
       'foaf:account': lit('foaf:account', acc.account),
       'foaf:accountServiceHomepage': lit('foaf:accountServiceHomepage', acc.service),
+      'foaf:name': hasName ? lit('foaf:name', name) : null,
     });
+  } else if (p && hasName && !litVal(p, 'foaf:name') && state.session.canWrite && state.propsByTerm['foaf:name']) {
+    // participant créé avant : on lui ajoute son nom (PATCH partiel, les autres valeurs restent)
+    try { p = await api('items/' + p['o:id'], { method: 'PATCH', body: { 'foaf:name': [lit('foaf:name', name)] } }); } catch { /* facultatif */ }
   }
-  return p ? { id: p['o:id'], title: p['o:title'] } : null;
+  return p ? { id: p['o:id'], title: p['o:title'], label: pName(p) } : null;
 }
 
 // 2) les enquêtes du participant, et la création d'une nouvelle enquête
@@ -1070,7 +1118,7 @@ async function createSurvey() {
   const item = await createItem('Enquete', {
     // enquête menée pour un autre participant : on l'indique dans le titre
     'dcterms:title': lit('dcterms:title', s.me && s.participant.id !== s.me.id
-      ? `Enquête faite par ${s.name} pour ${s.participant.title} le ${today()}`
+      ? `Enquête faite par ${s.name} pour ${pLabel(s.participant)} le ${today()}`
       : `Enquête faite par ${s.name} le ${today()}`),
     'artinq:hasParticipant': res('artinq:hasParticipant', s.participant.id),
   });
@@ -1105,7 +1153,7 @@ async function ensurePassation() {
   const done = await passationsOf(s.survey.id);
   if (done.some(p => (valueOf(p, 'artinq:porteSur') || {}).value_resource_id === EXERCISE_ID)) return;
   await createItem('Passation', {
-    'dcterms:title': lit('dcterms:title', `Passation — Exercice 5 — ${s.participant.title} — ${today()}`),
+    'dcterms:title': lit('dcterms:title', `Passation — Exercice 5 — ${pLabel(s.participant)} — ${today()}`),
     'artinq:realiseePar': res('artinq:realiseePar', s.participant.id),
     'artinq:porteSur': res('artinq:porteSur', EXERCISE_ID),
     'dcterms:isPartOf': res('dcterms:isPartOf', s.survey.id),
@@ -1162,7 +1210,7 @@ function renderCrumbs() {
   if (!c) return;
   c.innerHTML = `<span>${T('youAreIn')} <strong>${T('exNum')} — Subtracting the Machine</strong> <span class="badge here">${T('current')}</span></span>` +
     (s && s.survey ? `<span>${T('survey')} : <strong>${esc(s.survey.title)}</strong></span>` : `<span>${T('noSurveyYet')}</span>`) +
-    (s && s.participant ? `<span>${T('participant')} : <strong>${esc(s.participant.title)}</strong></span>` : '');
+    (s && s.participant ? `<span>${T('participant')} : <strong>${esc(pLabel(s.participant))}</strong></span>` : '');
 }
 
 // trois modes : faire l'exercice (guidé), mes données (CRUD), vocabulaire proche
@@ -1180,12 +1228,12 @@ function setMode(mode) {
 }
 
 // ─────────────────────────────────────────────────────────────
-// Mode guidé : l'exercice étape par étape (mode écriture)
-//   1 LLM · 2 Conversation · 3 Échange · 4 Lexique · 5 Substitution · 6 Évaluation · 7 Réflexion · 8 Bilan
+// Mode guidé : l'exercice étape par étape (mode écriture), version simplifiée
+//   1 Conversation (+ IA) · 2 Échange · 3 Soustraction (choix des mots) · 4 Évaluation · 5 Réflexion · Bilan
 // ─────────────────────────────────────────────────────────────
-const STEPS = ['llm', 'conv', 'ech', 'lex', 'sub', 'eval', 'refl', 'end'];
+const STEPS = ['conv', 'ech', 'sub', 'eval', 'refl', 'end'];
 const G = { step: 0 };
-const guideKey = () => 'artinq_guide_' + ((state.session && state.session.survey) ? state.session.survey.id : 'none');
+const guideKey = () => 'artinq_guide2_' + ((state.session && state.session.survey) ? state.session.survey.id : 'none');
 const saveGuide = () => store.set(guideKey(), G);
 function loadGuide() {
   Object.keys(G).forEach(k => delete G[k]);
@@ -1203,7 +1251,20 @@ async function make(cls, values) {
   return item;
 }
 
-function guideFrame(i, body, { next = true, nextLabel = T('next'), back = true } = {}) {
+// retrouve un item de la liste commune par son nom, ou le crée (autocomplétion + création automatique)
+async function findOrMake(cls, list, name, extra = {}, match = () => true) {
+  const v = name.trim();
+  const found = list.find(i => titleOf(i).trim().toLowerCase() === v.toLowerCase() && match(i));
+  if (found) return found;
+  const again = (await findItems(cls, [['dcterms:title', 'eq', v]]).catch(() => [])).find(match);
+  if (again) { list.push(again); return again; }
+  const item = await make(cls, Object.assign({ 'dcterms:title': lit('dcterms:title', v) }, extra));
+  list.push(item);
+  flash(T('acCreated') + ' « ' + v + ' »');
+  return item;
+}
+
+function guideFrame(i, body, { next = true, nextLabel = T('next'), back = true, extra = '' } = {}) {
   const steps = STEPS.map((k, n) => {
     const st = n < G.step ? 'done' : n === i ? 'current' : '';
     const lbl = `${n + 1}<span>. ${T('st_' + k)}</span>`;
@@ -1214,7 +1275,7 @@ function guideFrame(i, body, { next = true, nextLabel = T('next'), back = true }
     <h2>${T('st_' + STEPS[i] + '_t')}</h2><p class="lead">${T('st_' + STEPS[i] + '_d')}</p>
     ${body}
     <div class="nav">${back && i > 0 ? `<button class="quiet" id="gBack">← ${T('back')}</button>` : '<span></span>'}
-    ${next ? `<button class="primary" id="gNext">${nextLabel} →</button>` : ''}</div>`;
+    <span class="row">${extra}${next ? `<button class="primary" id="gNext">${nextLabel} →</button>` : ''}</span></div>`;
 }
 function goStep(n) { G.step = Math.max(0, Math.min(STEPS.length - 1, n)); saveGuide(); renderGuide(); $('#guideView').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 function wireFrame(root, onNext) {
@@ -1242,6 +1303,14 @@ function wireChoices(root, onPick) {
     onPick(b.dataset.pick === 'new' ? 'new' : +b.dataset.pick);
   });
 }
+// petites étiquettes cliquables qui remplissent un champ
+const fillChips = (target, words) => `<div class="chips">${words.map(w => `<button type="button" class="chip add" data-fill="${target}">${esc(w)}</button>`).join('')}</div>`;
+function wireFill(root, after) {
+  root.querySelectorAll('[data-fill]').forEach(b => b.onclick = () => {
+    const inp = root.querySelector('#' + b.dataset.fill);
+    inp.value = b.textContent; inp.dispatchEvent(new Event('input')); if (after) after();
+  });
+}
 
 async function renderGuide() {
   const box = $('#guideView'), s = state.session;
@@ -1254,78 +1323,62 @@ async function renderGuide() {
   try { await STEP_RENDER[STEPS[G.step]](box); } catch (e) { box.innerHTML = `<p class="hint">${esc(e.message)}</p>`; }
 }
 
+const LLM_NAMES = ['ChatGPT', 'Claude', 'Mistral Le Chat', 'Gemini', 'Copilot', 'DeepSeek'];
+const PROVIDERS = { chatgpt: 'OpenAI', claude: 'Anthropic', mistral: 'Mistral AI', gemini: 'Google', copilot: 'Microsoft', llama: 'Meta', deepseek: 'DeepSeek' };
+
 const STEP_RENDER = {
-  // 1. le LLM utilisé (liste commune à tous les exercices)
-  async llm(box) {
-    const llms = await busy(T('wLoading'), () => common('LLM'));
-    let pick = G.llm ? G.llm.id : null;
-    const body = `${choicesHtml(llms, pick, i => [litVal(i, 'artinq:version'), litVal(i, 'artinq:fournisseur')].filter(Boolean).join(' · '))}
-      <form id="gForm" hidden>
-        <label for="gName">${T('llmName')} <span class="req">*</span></label>
-        <input id="gName" list="gNames" maxlength="80" placeholder="ChatGPT, Claude, Mistral…">
-        <datalist id="gNames">${['ChatGPT', 'Claude', 'Mistral Le Chat', 'Gemini', 'Copilot', 'Llama', 'DeepSeek', 'Perplexity'].map(n => `<option value="${n}">`).join('')}</datalist>
-        <p class="hint">${T('h_llmName')}</p>
-        <label for="gVersion">${T('fVersion')}</label><input id="gVersion" maxlength="40" placeholder="4o, 3.5 Sonnet…">
-        <p class="hint">${T('h_version')}</p>
+  // 1. la conversation et l'IA utilisée (un seul écran)
+  async conv(box) {
+    const [convs, llms] = await busy(T('wLoading'), () => Promise.all([own('Conversation'), common('LLM')]));
+    let pick = G.conv ? G.conv.id : (convs.length ? null : 'new');
+    const llmName = (i) => titleOf(llms.find(l => l['o:id'] === linkId(i, 'artinq:utiliseLLM')));
+    const body = `<p class="note">${T('wConvCount').replace('{n}', convs.length)}</p>
+      ${convs.length ? choicesHtml(convs, pick, i => [llmName(i), litVal(i, 'artinq:date')].filter(Boolean).join(' · ')) : ''}
+      <form id="gForm" ${pick === 'new' ? '' : 'hidden'}>
+        <label for="gTitle">${T('convTitle')} <span class="req">*</span></label>
+        <input id="gTitle" maxlength="200" minlength="3" placeholder="${T('convPh')}" ${pick === 'new' ? 'required' : ''}>
+        <label for="gLlmName">${T('fLlmUsed')} <span class="req">*</span></label>
+        <input id="gLlmName" list="gLlmList" maxlength="80" autocomplete="off" value="${esc(G.llm ? G.llm.title : '')}" placeholder="ChatGPT, Claude…" ${pick === 'new' ? 'required' : ''}>
+        <datalist id="gLlmList">${llms.map(l => `<option value="${esc(titleOf(l))}">`).join('')}</datalist>
+        ${fillChips('gLlmName', LLM_NAMES)}
+        <details class="hint"><summary>${T('dateToday')} <u>${T('dateChange')}</u></summary>
+          <input id="gDate" type="date" max="${todayISO()}" value="${todayISO()}" style="margin-top:6px"></details>
       </form>`;
     box.innerHTML = guideFrame(0, body);
     const form = box.querySelector('#gForm');
-    wireChoices(box, (v) => { pick = v; form.hidden = v !== 'new'; box.querySelector('#gName').required = v === 'new'; });
-    wireFrame(box, async () => {
-      if (!pick) { flash(T('wPick'), 'err'); return false; }
-      if (pick === 'new') {
-        const name = box.querySelector('#gName').value.trim();
-        const provider = { chatgpt: 'OpenAI', claude: 'Anthropic', mistral: 'Mistral AI', gemini: 'Google', copilot: 'Microsoft', llama: 'Meta' }[name.toLowerCase().split(' ')[0]] || '';
-        const exists = llms.find(i => titleOf(i).toLowerCase() === name.toLowerCase());
-        const item = exists || await busy(T('wSaving'), () => make('LLM', {
-          'dcterms:title': lit('dcterms:title', name),
-          'artinq:version': box.querySelector('#gVersion').value.trim() ? lit('artinq:version', box.querySelector('#gVersion').value.trim()) : null,
-          'artinq:fournisseur': provider ? lit('artinq:fournisseur', provider) : null,
-        }));
-        G.llm = { id: item['o:id'], title: titleOf(item) };
-      } else {
-        G.llm = { id: pick, title: titleOf(llms.find(i => i['o:id'] === pick)) };
-      }
+    wireFill(box);
+    wireChoices(box, (v) => {
+      pick = v; form.hidden = v !== 'new';
+      box.querySelector('#gTitle').required = box.querySelector('#gLlmName').required = v === 'new';
     });
-  },
-
-  // 2. la conversation (4 au total)
-  async conv(box) {
-    const convs = (await busy(T('wLoading'), () => own('Conversation')));
-    let pick = G.conv ? G.conv.id : null;
-    const body = `<p class="note">${T('wConvCount').replace('{n}', convs.length)}</p>
-      ${choicesHtml(convs, pick, i => litVal(i, 'artinq:date'))}
-      <form id="gForm" hidden>
-        <label for="gTitle">${T('convTitle')} <span class="req">*</span></label>
-        <input id="gTitle" maxlength="200" minlength="3" placeholder="${T('convPh')}">
-        <p class="hint">${T('h_convTitle')}</p>
-        <label for="gDate">${T('fDate')}</label><input id="gDate" type="date" max="${todayISO()}" value="${todayISO()}">
-        <p class="hint">${T('h_date')}</p>
-      </form>`;
-    box.innerHTML = guideFrame(1, body);
-    const form = box.querySelector('#gForm');
-    wireChoices(box, (v) => { pick = v; form.hidden = v !== 'new'; box.querySelector('#gTitle').required = v === 'new'; });
     wireFrame(box, async () => {
       if (!pick) { flash(T('wPick'), 'err'); return false; }
       if (pick === 'new') {
-        const s = state.session;
-        const item = await busy(T('wSaving'), () => make('Conversation', {
-          'dcterms:title': lit('dcterms:title', box.querySelector('#gTitle').value.trim()),
-          'artinq:date': lit('artinq:date', box.querySelector('#gDate').value || todayISO()),
-          'artinq:realiseePar': res('artinq:realiseePar', s.participant.id),
-          'artinq:utiliseLLM': G.llm ? res('artinq:utiliseLLM', G.llm.id) : null,
-        }));
+        const s = state.session, name = box.querySelector('#gLlmName').value.trim();
+        const item = await busy(T('wSaving'), async () => {
+          const provider = PROVIDERS[name.toLowerCase().split(' ')[0]];
+          const llm = await findOrMake('LLM', llms, name, provider ? { 'artinq:fournisseur': lit('artinq:fournisseur', provider) } : {});
+          G.llm = { id: llm['o:id'], title: titleOf(llm) };
+          return make('Conversation', {
+            'dcterms:title': lit('dcterms:title', box.querySelector('#gTitle').value.trim()),
+            'artinq:date': lit('artinq:date', box.querySelector('#gDate').value || todayISO()),
+            'artinq:realiseePar': res('artinq:realiseePar', s.participant.id),
+            'artinq:utiliseLLM': res('artinq:utiliseLLM', llm['o:id']),
+          });
+        });
         G.conv = { id: item['o:id'], title: titleOf(item) };
       } else {
-        G.conv = { id: pick, title: titleOf(convs.find(i => i['o:id'] === pick)) };
+        const c = convs.find(i => i['o:id'] === pick), lid = linkId(c, 'artinq:utiliseLLM');
+        G.conv = { id: pick, title: titleOf(c) };
+        if (lid) G.llm = { id: lid, title: llmName(c) };
       }
       delete G.ech;
     });
   },
 
-  // 3. l'échange : bulle User + bulle LLM
+  // 2. l'échange : bulle User + bulle LLM
   async ech(box) {
-    if (!G.conv) return goStep(1);
+    if (!G.conv) return goStep(0);
     const echs = (await busy(T('wLoading'), () => own('Echange'))).filter(ownFilter('artinq:aPourConversation', G.conv.id));
     let pick = G.ech ? G.ech.id : (echs.length ? null : 'new');
     const body = `<p class="note">${T('c_Conversation')} : <strong>${esc(G.conv.title)}</strong></p>
@@ -1334,14 +1387,12 @@ const STEP_RENDER = {
         <label for="gUser">${T('fUser')} <span class="req">*</span></label>
         <textarea id="gUser" minlength="3" maxlength="4000" ${pick === 'new' ? 'required' : ''}></textarea>
         <div class="tools">${dictateBtn('gUser')}<span class="counter" data-count="gUser"></span></div>
-        <p class="hint">${T('h_user')}</p>
         <label for="gLlm">${T('fLlm')} <span class="req">*</span></label>
         <textarea id="gLlm" minlength="3" maxlength="4000" ${pick === 'new' ? 'required' : ''}></textarea>
         <div class="tools">${dictateBtn('gLlm')}<span class="counter" data-count="gLlm"></span></div>
-        <p class="hint">${T('h_llm')}</p>
-        <p class="hint">${T('wNumAuto').replace('{n}', echs.length + 1)}</p>
+        <p class="hint">${T('h_ech2')}</p>
       </form>`;
-    box.innerHTML = guideFrame(2, body);
+    box.innerHTML = guideFrame(1, body);
     const form = box.querySelector('#gForm');
     wireDictation(box); wireCounters(box);
     wireChoices(box, (v) => {
@@ -1367,173 +1418,134 @@ const STEP_RENDER = {
     });
   },
 
-  // 4. le lexique : mots pour me désigner, mots pour désigner l'IA (liste commune)
-  async lex(box) {
-    const terms = await busy(T('wLoading'), () => common('Terme'));
-    const mineIds = new Set(G.terms || []);
-    const col = (type, sugg) => {
-      const list = terms.filter(t => itemType(t) === type);
-      const chosen = list.filter(t => mineIds.has(t['o:id']));
-      return `<div><h3>${T(type === 'UTILISATEUR' ? 'lexUser' : 'lexLlm')}</h3>
-        <div class="chips">${chosen.map(t => `<span class="chip">${esc(titleOf(t))}</span>`).join('') || `<span class="hint">${T('lexNone')}</span>`}</div>
-        <div class="inline-add"><input id="add-${type}" list="dl-${type}" maxlength="80" placeholder="${T('lexPh')}">
-          <datalist id="dl-${type}">${list.map(t => `<option value="${esc(titleOf(t))}">`).join('')}</datalist>
-          <button type="button" class="small" data-add="${type}">${T('add')}</button></div>
-        <p class="hint">${T('lexIdeas')}</p>
-        <div class="chips">${sugg.map(x => `<button type="button" class="chip add" data-sugg="${type}">${esc(x)}</button>`).join('')}</div></div>`;
-    };
-    const body = `<div class="cols">${col('UTILISATEUR', T('suggUser').split('|'))}${col('LLM', T('suggLlm').split('|'))}</div>
-      <p class="hint">${T('lexShared')}</p>`;
-    box.innerHTML = guideFrame(3, body);
-    const add = async (type, value) => {
-      const v = value.trim();
-      if (!v) return;
-      const exists = terms.find(t => titleOf(t).toLowerCase() === v.toLowerCase() && (!itemType(t) || itemType(t) === type));
-      const item = exists || await busy(T('wSaving'), () => make('Terme', { 'dcterms:title': lit('dcterms:title', v), 'artinq:type': lit('artinq:type', type) }));
-      G.terms = Array.from(new Set([...(G.terms || []), item['o:id']]));
-      saveGuide(); renderGuide();
-    };
-    box.querySelectorAll('[data-add]').forEach(b => b.onclick = () => add(b.dataset.add, box.querySelector('#add-' + b.dataset.add).value).catch(e => flash(e.message, 'err')));
-    box.querySelectorAll('[data-sugg]').forEach(b => b.onclick = () => add(b.dataset.sugg, b.textContent).catch(e => flash(e.message, 'err')));
-    box.querySelectorAll('.inline-add input').forEach(inp => inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); inp.nextElementSibling.nextElementSibling.click(); } });
-    wireFrame(box, async () => {
-      const chosen = terms.filter(t => mineIds.has(t['o:id']));
-      if (!chosen.some(t => itemType(t) === 'UTILISATEUR') || !chosen.some(t => itemType(t) === 'LLM')) { flash(T('lexNeed'), 'err'); return false; }
-    });
-  },
-
-  // 5. la substitution : jusqu'à 3 tours sur l'échange
+  // 3. la soustraction : un mot pour toi, un mot pour l'IA (jusqu'à 3 tours) — le lexique se construit ici
   async sub(box) {
-    if (!G.ech) return goStep(2);
+    if (!G.ech) return goStep(1);
     const [terms, subsAll] = await busy(T('wLoading'), () => Promise.all([common('Terme'), own('Substitution')]));
     const subs = subsAll.filter(ownFilter('artinq:pourEchange', G.ech.id));
-    const mineIds = new Set(G.terms || []);
-    const pool = (type) => terms.filter(t => itemType(t) === type).sort((a, b) => (mineIds.has(b['o:id']) - mineIds.has(a['o:id'])));
     const name = (id) => titleOf(terms.find(t => t['o:id'] === id)) || '?';
     const tour = subs.length + 1;
-    const opts = (type) => pool(type).map(t => `<option value="${t['o:id']}">${esc(titleOf(t))}${mineIds.has(t['o:id']) ? ' ★' : ''}</option>`).join('');
-    const done = subs.map(x => `<li>${esc(T('o_tour' + (litVal(x, 'artinq:ordre') || '1')))} : <strong>${esc(name(linkId(x, 'artinq:roleUtilisateur')))}</strong> ↔ <strong>${esc(name(linkId(x, 'artinq:roleLLM')))}</strong>${litVal(x, 'artinq:estFinal') === 'oui' ? ` <span class="badge done">${T('final')}</span>` : ''}</li>`).join('');
     const finished = subs.some(x => litVal(x, 'artinq:estFinal') === 'oui') || subs.length >= 3;
-    const body = `<div class="bubble user" id="pUser"><b id="pUserRole">User</b>${esc(G.ech.user)}</div>
-      <div class="bubble llm" id="pLlm"><b id="pLlmRole">LLM</b>${esc(G.ech.llm)}</div>
+    // idées : mes mots déjà utilisés d'abord, puis les suggestions
+    const myIds = new Set(subsAll.flatMap(x => [linkId(x, 'artinq:roleUtilisateur'), linkId(x, 'artinq:roleLLM')]));
+    const ideas = (type, sugg) => Array.from(new Set([...terms.filter(t => myIds.has(t['o:id']) && itemType(t) === type).map(titleOf), ...sugg])).slice(0, 8);
+    const done = subs.map(x => `<li>${esc(T('o_tour' + (litVal(x, 'artinq:ordre') || '1')))} : <strong>${esc(name(linkId(x, 'artinq:roleUtilisateur')))}</strong> ↔ <strong>${esc(name(linkId(x, 'artinq:roleLLM')))}</strong>${litVal(x, 'artinq:estFinal') === 'oui' ? ` <span class="badge done">${T('final')}</span>` : ''}</li>`).join('');
+    const side = (id, type, label, sugg) => `<div><label for="${id}">${label} <span class="req">*</span></label>
+        <input id="${id}" list="dl${id}" required maxlength="80" autocomplete="off" placeholder="${T('wordPh')}">
+        <datalist id="dl${id}">${terms.filter(t => itemType(t) === type).map(t => `<option value="${esc(titleOf(t))}">`).join('')}</datalist>
+        ${fillChips(id, ideas(type, sugg))}</div>`;
+    const body = `<div class="bubble user"><b id="pUserRole">User</b>${esc(G.ech.user)}</div>
+      <div class="bubble llm"><b id="pLlmRole">LLM</b>${esc(G.ech.llm)}</div>
       ${done ? `<h3>${T('toursDone')}</h3><ul>${done}</ul>` : ''}
       ${finished ? `<p class="note">${T('subFinished')}</p>` : `
       <form id="gForm">
-        <h3>${T('o_tour' + tour)}</h3>
-        <div class="cols">
-          <div><label for="gRu">${T('fRoleUser')} <span class="req">*</span></label>
-            <select id="gRu" required><option value=""></option>${opts('UTILISATEUR')}</select>
-            <div class="inline-add"><input id="gRuNew" maxlength="80" placeholder="${T('newRole')}"><button type="button" class="small" data-newrole="UTILISATEUR">${T('add')}</button></div>
-            <p class="hint">${T('h_roleUser')}</p></div>
-          <div><label for="gRl">${T('fRoleLlm')} <span class="req">*</span></label>
-            <select id="gRl" required><option value=""></option>${opts('LLM')}</select>
-            <div class="inline-add"><input id="gRlNew" maxlength="80" placeholder="${T('newRole')}"><button type="button" class="small" data-newrole="LLM">${T('add')}</button></div>
-            <p class="hint">${T('h_roleLLM')}</p></div>
-        </div>
-        <label for="gJ">${T('fJustif')} <span class="req">*</span></label>
-        <textarea id="gJ" required minlength="3" maxlength="2000"></textarea>
-        <div class="tools">${dictateBtn('gJ')}<span class="counter" data-count="gJ"></span></div>
-        <p class="hint">${T('h_justif')}</p>
-        <label>${T('fVerdict')}</label>
-        <div class="yn"><label><input type="radio" name="verdict" value="final" required> ${T('vFinal')}</label>
-          <label><input type="radio" name="verdict" value="again"> ${T('vAgain')}</label></div>
+        ${tour > 1 ? `<h3>${T('o_tour' + tour)}</h3>` : ''}
+        <div class="cols">${side('gRu', 'UTILISATEUR', T('fRoleUser'), T('suggUser').split('|'))}${side('gRl', 'LLM', T('fRoleLlm'), T('suggLlm').split('|'))}</div>
+        <details${tour > 1 ? ' open' : ''}><summary class="hint">${T('whyOpt')}</summary>
+          <textarea id="gJ" maxlength="2000" style="margin-top:6px"></textarea>
+          <div class="tools">${dictateBtn('gJ')}</div></details>
+        <p class="hint">${T('lexShared')}</p>
       </form>`}`;
-    box.innerHTML = guideFrame(4, body, { nextLabel: finished ? T('next') : T('saveTour') });
-    wireDictation(box); wireCounters(box);
+    box.innerHTML = guideFrame(2, body, finished ? {} : {
+      nextLabel: T('keepWords'),
+      extra: tour < 3 ? `<button type="button" class="quiet" id="gAgain">${T('tryAgain')}</button>` : '',
+    });
+    wireDictation(box);
     const ru = box.querySelector('#gRu'), rl = box.querySelector('#gRl');
     const preview = () => {
       if (!ru) return;
-      box.querySelector('#pUserRole').textContent = ru.value ? name(+ru.value) : 'User';
-      box.querySelector('#pLlmRole').textContent = rl.value ? name(+rl.value) : 'LLM';
+      box.querySelector('#pUserRole').textContent = ru.value.trim() || 'User';
+      box.querySelector('#pLlmRole').textContent = rl.value.trim() || 'LLM';
     };
-    if (ru) { ru.onchange = rl.onchange = preview; }
-    // ajouter un nouveau rôle directement ici (il rejoint la liste commune des termes)
-    box.querySelectorAll('[data-newrole]').forEach(b => b.onclick = async () => {
-      const type = b.dataset.newrole, inp = box.querySelector(type === 'LLM' ? '#gRlNew' : '#gRuNew'), v = inp.value.trim();
-      if (!v) return inp.focus();
-      try {
-        const exists = terms.find(t => titleOf(t).toLowerCase() === v.toLowerCase() && itemType(t) === type);
-        const item = exists || await busy(T('wSaving'), () => make('Terme', { 'dcterms:title': lit('dcterms:title', v), 'artinq:type': lit('artinq:type', type) }));
-        if (!exists) terms.push(item);
-        G.terms = Array.from(new Set([...(G.terms || []), item['o:id']])); saveGuide();
-        const sel = type === 'LLM' ? rl : ru;
-        if (!sel.querySelector(`option[value="${item['o:id']}"]`)) sel.insertAdjacentHTML('beforeend', `<option value="${item['o:id']}">${esc(v)} ★</option>`);
-        sel.value = item['o:id']; inp.value = ''; preview();
-      } catch (e) { flash(e.message, 'err'); }
-    });
-    wireFrame(box, async () => {
-      if (finished) return;
-      const verdict = box.querySelector('input[name="verdict"]:checked').value;
-      const tourLabel = T('o_tour' + tour);
-      await busy(T('wSaving'), () => make('Substitution', {
-        'dcterms:title': lit('dcterms:title', `${tourLabel} — ${G.ech.title}`),
-        'artinq:pourEchange': res('artinq:pourEchange', G.ech.id),
-        'artinq:ordre': lit('artinq:ordre', String(tour)),
-        'artinq:roleUtilisateur': res('artinq:roleUtilisateur', +ru.value),
-        'artinq:roleLLM': res('artinq:roleLLM', +rl.value),
-        'artinq:justification': lit('artinq:justification', box.querySelector('#gJ').value.trim()),
-        'artinq:estFinal': lit('artinq:estFinal', verdict === 'final' || tour >= 3 ? 'oui' : 'non'),
-        'artinq:aRaffiner': lit('artinq:aRaffiner', verdict === 'again' && tour < 3 ? 'oui' : 'non'),
-      }));
+    if (ru) { ru.oninput = rl.oninput = preview; }
+    wireFill(box, preview);
+    const save = async (final) => {
+      await busy(T('wSaving'), async () => {
+        const isType = (type) => (t) => !itemType(t) || itemType(t) === type;
+        const tu = await findOrMake('Terme', terms, ru.value, { 'artinq:type': lit('artinq:type', 'UTILISATEUR') }, isType('UTILISATEUR'));
+        const tl = await findOrMake('Terme', terms, rl.value, { 'artinq:type': lit('artinq:type', 'LLM') }, isType('LLM'));
+        const j = box.querySelector('#gJ').value.trim();
+        await make('Substitution', {
+          'dcterms:title': lit('dcterms:title', `${T('o_tour' + tour)} — ${G.ech.title}`),
+          'artinq:pourEchange': res('artinq:pourEchange', G.ech.id),
+          'artinq:ordre': lit('artinq:ordre', String(tour)),
+          'artinq:roleUtilisateur': res('artinq:roleUtilisateur', tu['o:id']),
+          'artinq:roleLLM': res('artinq:roleLLM', tl['o:id']),
+          'artinq:justification': j ? lit('artinq:justification', j) : null,
+          'artinq:estFinal': lit('artinq:estFinal', final || tour >= 3 ? 'oui' : 'non'),
+          'artinq:aRaffiner': lit('artinq:aRaffiner', !final && tour < 3 ? 'oui' : 'non'),
+        });
+      });
       flash(T('tourSaved'));
-      if (verdict === 'again' && tour < 3) { renderGuide(); return false; }   // nouveau tour sur la même étape
-    });
-  },
-
-  // 6. l'évaluation des termes utilisés
-  async eval(box) {
-    if (!G.ech) return goStep(2);
-    const [terms, subsAll, evals] = await busy(T('wLoading'), () => Promise.all([common('Terme'), own('Substitution'), own('Evaluation')]));
-    const used = Array.from(new Set(subsAll.filter(ownFilter('artinq:pourEchange', G.ech.id))
-      .flatMap(x => [linkId(x, 'artinq:roleUtilisateur'), linkId(x, 'artinq:roleLLM')]).filter(Boolean)));
-    const evalOf = (id) => evals.find(e => linkId(e, 'artinq:evalueTerme') === id);
-    const yn = (name) => `<div class="yn"><label><input type="radio" name="${name}" value="oui" required> ${T('yes')}</label><label><input type="radio" name="${name}" value="non"> ${T('no')}</label></div>`;
-    const card = (id) => {
-      const t = terms.find(x => x['o:id'] === id), e = evalOf(id);
-      if (e) return `<div class="note"><strong>${esc(titleOf(t))}</strong> <span class="badge done">${T('evaluated')}</span>
-        — ${T('fAdequat')} ${esc(T(litVal(e, 'artinq:adequat') === 'oui' ? 'yes' : 'no'))} · ${T('fEtrange')} ${esc(T(litVal(e, 'artinq:etrange') === 'oui' ? 'yes' : 'no'))} · ${T('fTon')} ${esc(T(litVal(e, 'artinq:correspondTon') === 'oui' ? 'yes' : 'no'))}</div>`;
-      return `<form class="card" data-eval="${id}" style="margin:10px 0"><h3 style="margin-top:0">« ${esc(titleOf(t))} »</h3>
-        <label>${T('fAdequat')}</label>${yn('a' + id)}<p class="hint">${T('h_adequat')}</p>
-        <label>${T('fEtrange')}</label>${yn('e' + id)}<p class="hint">${T('h_etrange')}</p>
-        <label>${T('fTon')}</label>${yn('t' + id)}<p class="hint">${T('h_ton')}</p>
-        <label for="j${id}">${T('fJustif')}</label><textarea id="j${id}" maxlength="2000"></textarea>
-        <div class="tools">${dictateBtn('j' + id)}</div>
-        <p class="row" style="margin-top:8px"><button type="submit" class="primary small">${T('saveEval')}</button></p></form>`;
     };
-    const body = used.length ? used.map(card).join('') : `<p class="note">${T('evalNone')}</p>`;
-    box.innerHTML = guideFrame(5, body);
-    wireDictation(box);
-    box.querySelectorAll('form[data-eval]').forEach(f => f.onsubmit = async (e) => {
-      e.preventDefault(); f.classList.add('touched'); if (!f.reportValidity()) return;
-      const id = +f.dataset.eval, t = terms.find(x => x['o:id'] === id);
-      const v = (n) => f.querySelector(`input[name="${n}${id}"]:checked`).value;
-      try {
-        const item = await busy(T('wSaving'), () => make('Evaluation', {
-          'dcterms:title': lit('dcterms:title', `${T('c_Evaluation')} — ${titleOf(t)}`),
-          'artinq:evalueTerme': res('artinq:evalueTerme', id),
-          'artinq:adequat': lit('artinq:adequat', v('a')), 'artinq:etrange': lit('artinq:etrange', v('e')),
-          'artinq:correspondTon': lit('artinq:correspondTon', v('t')),
-          'artinq:justification': f.querySelector('textarea').value.trim() ? lit('artinq:justification', f.querySelector('textarea').value.trim()) : null,
-        }));
-        G.lastEval = item['o:id']; saveGuide(); flash(T('created')); renderGuide();
-      } catch (err) { flash(err.message, 'err'); }
-    });
-    wireFrame(box, async () => {});
+    const again = box.querySelector('#gAgain');
+    if (again) again.onclick = async () => {
+      const form = box.querySelector('#gForm');
+      form.classList.add('touched'); if (!form.reportValidity()) return;
+      again.disabled = true;
+      try { await save(false); renderGuide(); } catch (e) { flash(e.message, 'err'); again.disabled = false; }
+    };
+    wireFrame(box, async () => { if (!finished) await save(true); });
   },
 
-  // 7. la réflexion finale (Ex5b)
+  // 4. l'évaluation : une ligne par mot, on coche ce qui est vrai
+  async eval(box) {
+    if (!G.ech) return goStep(1);
+    const [terms, subsAll, evals] = await busy(T('wLoading'), () => Promise.all([common('Terme'), own('Substitution'), own('Evaluation')]));
+    // on évalue seulement les mots gardés (tour final, sinon le dernier tour)
+    const mySubs = subsAll.filter(ownFilter('artinq:pourEchange', G.ech.id));
+    const kept = mySubs.find(x => litVal(x, 'artinq:estFinal') === 'oui')
+      || mySubs.slice().sort((x, y) => (+litVal(y, 'artinq:ordre') || 0) - (+litVal(x, 'artinq:ordre') || 0))[0];
+    const used = kept ? [linkId(kept, 'artinq:roleUtilisateur'), linkId(kept, 'artinq:roleLLM')].filter(Boolean) : [];
+    const evalOf = (id) => evals.find(e => linkId(e, 'artinq:evalueTerme') === id);
+    const pending = used.filter(id => !evalOf(id));
+    const yesNo = (v) => T(v === 'oui' ? 'yes' : 'no');
+    const row = (id) => {
+      const t = terms.find(x => x['o:id'] === id), e = evalOf(id);
+      if (e) return `<div class="evalrow"><strong>« ${esc(titleOf(t))} »</strong> <span class="badge done">${T('evaluated')}</span>
+        <span class="hint">${T('tAdequat')} ${yesNo(litVal(e, 'artinq:adequat'))} · ${T('tEtrange')} ${yesNo(litVal(e, 'artinq:etrange'))} · ${T('tTon')} ${yesNo(litVal(e, 'artinq:correspondTon'))}</span></div>`;
+      const tog = (k, lbl, title) => `<label class="toggle" title="${esc(title)}"><input type="checkbox" data-k="${k}"> ${lbl}</label>`;
+      return `<div class="evalrow" data-eval="${id}"><strong>« ${esc(titleOf(t))} »</strong>
+        <div class="yn">${tog('a', T('tAdequat'), T('h_adequat'))}${tog('e', T('tEtrange'), T('h_etrange'))}${tog('t', T('tTon'), T('h_ton'))}</div>
+        <details><summary class="hint">${T('whyOpt')}</summary><textarea maxlength="2000" style="margin-top:6px"></textarea></details></div>`;
+    };
+    const body = used.length ? `${pending.length ? `<p class="hint">${T('evalHelp')}</p>` : ''}${used.map(row).join('')}` : `<p class="note">${T('evalNone')}</p>`;
+    box.innerHTML = guideFrame(3, body, { nextLabel: pending.length ? T('saveContinue') : T('next') });
+    wireFrame(box, async () => {
+      const rows = Array.from(box.querySelectorAll('[data-eval]'));
+      if (!rows.length) return;
+      await busy(T('wSaving'), async () => {
+        for (const r of rows) {
+          const id = +r.dataset.eval, t = terms.find(x => x['o:id'] === id);
+          const v = (k) => r.querySelector(`[data-k="${k}"]`).checked ? 'oui' : 'non';
+          const j = r.querySelector('textarea').value.trim();
+          const item = await make('Evaluation', {
+            'dcterms:title': lit('dcterms:title', `${T('c_Evaluation')} — ${titleOf(t)}`),
+            'artinq:evalueTerme': res('artinq:evalueTerme', id),
+            'artinq:adequat': lit('artinq:adequat', v('a')), 'artinq:etrange': lit('artinq:etrange', v('e')),
+            'artinq:correspondTon': lit('artinq:correspondTon', v('t')),
+            'artinq:justification': j ? lit('artinq:justification', j) : null,
+          });
+          G.lastEval = item['o:id'];
+        }
+      });
+      saveGuide();
+    });
+  },
+
+  // 5. la réflexion finale (Ex5b)
   async refl(box) {
     const body = `<ul class="hint">${T('reflQ').split('|').map(q => `<li>${esc(q)}</li>`).join('')}</ul>
       <form id="gForm"><label for="gText">${T('fReflexion')} <span class="req">*</span></label>
-        <textarea id="gText" required minlength="20" maxlength="8000" style="min-height:160px"></textarea>
+        <textarea id="gText" required minlength="20" maxlength="8000" style="min-height:140px"></textarea>
         <div class="tools">${dictateBtn('gText')}<span class="counter" data-count="gText"></span></div>
         <p class="hint">${T('h_texte')}</p></form>`;
-    box.innerHTML = guideFrame(6, body, { nextLabel: T('finish') });
+    box.innerHTML = guideFrame(4, body, { nextLabel: T('finish') });
     wireDictation(box); wireCounters(box);
     wireFrame(box, async () => {
       const s = state.session;
       await busy(T('wSaving'), () => make('Reflexion', {
-        'dcterms:title': lit('dcterms:title', `${T('c_Reflexion')} — ${s.participant.title} — ${today()}`),
+        'dcterms:title': lit('dcterms:title', `${T('c_Reflexion')} — ${pLabel(s.participant)} — ${today()}`),
         'artinq:texte': lit('artinq:texte', box.querySelector('#gText').value.trim()),
         'artinq:realiseePar': res('artinq:realiseePar', s.participant.id),
         'artinq:aPourEvaluation': G.lastEval ? res('artinq:aPourEvaluation', G.lastEval) : null,
@@ -1541,7 +1553,7 @@ const STEP_RENDER = {
     });
   },
 
-  // 8. bilan
+  // bilan
   async end(box) {
     const convs = await busy(T('wLoading'), () => own('Conversation'));
     const body = `<p class="note">✅ ${T('endDone')}</p>
@@ -1551,10 +1563,10 @@ const STEP_RENDER = {
       <p class="row">${convs.length < 4 ? `<button class="primary" id="gMore">${T('anotherConv')}</button>` : ''}
         <button class="quiet" id="gData">${T('seeData')}</button>
         <button class="quiet" id="gSimilar">${T('modeSimilar')}</button></p>`;
-    box.innerHTML = guideFrame(7, body, { next: false });
+    box.innerHTML = guideFrame(5, body, { next: false });
     wireFrame(box, null);
     const more = box.querySelector('#gMore');
-    if (more) more.onclick = () => { delete G.conv; delete G.ech; G.step = 1; saveGuide(); renderGuide(); };
+    if (more) more.onclick = () => { delete G.conv; delete G.ech; G.step = 0; saveGuide(); renderGuide(); };
     box.querySelector('#gData').onclick = () => setMode('data');
     box.querySelector('#gSimilar').onclick = () => setMode('similar');
   },
@@ -1600,7 +1612,7 @@ async function renderSimilar() {
         const account = litVal(p, 'foaf:account'), service = litVal(p, 'foaf:accountServiceHomepage');
         const contact = /github/i.test(service) && account ? `<a class="btn small" href="https://github.com/${encodeURIComponent(account)}" target="_blank" rel="noopener">${T('contact')}</a>`
           : /cas/i.test(service) && account ? `<span class="hint">${T('contactCas')}</span>` : `<span class="hint">${T('contactNone')}</span>`;
-        return `<li class="exo"><div><strong>${esc(titleOf(p) || '#' + id)}</strong>
+        return `<li class="exo"><div><strong>${esc(pName(p) || '#' + id)}</strong>
           <div class="by">${set.size} ${T('simShared')} : ${Array.from(set).map(t => esc(titleOf(termsById.get(t)))).join(', ')}</div></div>
           <span class="badge rel">${set.size}</span>${contact}</li>`;
       }).join('')}</ul>`;
@@ -1640,11 +1652,11 @@ async function renderSurvey() {
   const fromLink = wanted && surveys.find(x => x['o:id'] === wanted);
   if (fromLink) setSurvey({ id: fromLink['o:id'], title: fromLink['o:title'] });
   if (s.survey && !surveys.some(x => x['o:id'] === s.survey.id)) s.survey = null;
-  if (!people.some(p => p['o:id'] === s.participant.id)) people.unshift({ 'o:id': s.participant.id, 'o:title': s.participant.title });
+  if (!people.some(p => p['o:id'] === s.participant.id)) people.unshift({ 'o:id': s.participant.id, 'o:title': s.participant.title, 'foaf:name': s.participant.label ? [{ '@value': s.participant.label }] : undefined });
   box.innerHTML = `<p class="kicker">${T('step0')}</p><h2>${T('survey')}</h2><p class="hint">${T('surveyHelp')}</p>
     <label for="participantSelect">${T('surveyFor')}</label>
     <select id="participantSelect">${people.map(p =>
-      `<option value="${p['o:id']}" ${p['o:id'] === s.participant.id ? 'selected' : ''}>${esc(p['o:title'] || '#' + p['o:id'])}${s.me && p['o:id'] === s.me.id ? ' — ' + T('me') : ''} (#${p['o:id']})</option>`).join('')}</select>
+      `<option value="${p['o:id']}" ${p['o:id'] === s.participant.id ? 'selected' : ''}>${esc(pName(p) || '#' + p['o:id'])}${pName(p) !== titleOf(p) ? ' · ' + esc(titleOf(p)) : ''}${s.me && p['o:id'] === s.me.id ? ' — ' + T('me') : ''} (#${p['o:id']})</option>`).join('')}</select>
     <div class="row" style="margin-top:.5rem">
       <select id="surveySelect" style="flex:1;width:auto"><option value="">${T('chooseSurvey')}</option>${
         surveys.map(x => `<option value="${x['o:id']}" ${s.survey && s.survey.id === x['o:id'] ? 'selected' : ''}>${esc(x['o:title'])} (#${x['o:id']})</option>`).join('')}</select>
@@ -1654,7 +1666,7 @@ async function renderSurvey() {
   $('#participantSelect').onchange = (e) => {
     const p = people.find(v => v['o:id'] === +e.target.value);
     if (!p) return;
-    s.participant = { id: p['o:id'], title: p['o:title'] };
+    s.participant = { id: p['o:id'], title: p['o:title'], label: pName(p) };
     setSurvey(null);
     renderWho();
     renderSurvey();
@@ -1676,7 +1688,7 @@ function renderWho() {
     const via = { local: 'Omeka S', github: 'GitHub', google: 'Google', cas: 'CAS Paris 8' }[s.provider];
     who.innerHTML = (s.avatar ? `<img src="${esc(s.avatar)}" alt="">` : '') +
       `<span><strong>${esc(s.name)}</strong> <span class="badge">${via}${s.canWrite ? '' : ' · ' + T('readonly')}</span>` +
-      (s.participant ? `<br><span class="hint">${T('participant')} : ${esc(s.participant.title)}</span>` : '') +
+      (s.participant ? `<br><span class="hint">${T('participant')} : ${esc(pLabel(s.participant))}</span>` : '') +
       `</span><button id="btnLogout">${T('logout')}</button>`;
   }
   $('#btnLogout').onclick = logout;
@@ -1921,7 +1933,7 @@ function autoTitleFor(form) {
     case 'Evaluation': case 'EvaluationTerme':
       return `${T('c_Evaluation')} — ${text('artinq:evalueTerme')}`;
     case 'Reflexion':
-      return `${T('c_Reflexion')} — ${state.session.participant.title} — ${today()}`;
+      return `${T('c_Reflexion')} — ${pLabel(state.session.participant)} — ${today()}`;
     default: return '';
   }
 }
