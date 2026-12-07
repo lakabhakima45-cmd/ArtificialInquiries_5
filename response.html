@@ -772,7 +772,8 @@ function wireCounters(root) {
   });
 }
 
-const todayISO = () => new Date().toISOString().slice(0, 10);
+// date du jour à l'heure locale (toISOString donne l'heure UTC : le 7 au lieu du 8 juste après minuit)
+const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const itemType = (i) => litVal(i, 'artinq:type') || litVal(i, 'artinq:typeTerme');
 
 // HTML d'une case. ctx : { lists: {Classe: items}, acMaps: {} } ; vals : valeurs actuelles de l'item
@@ -1108,7 +1109,7 @@ async function ensurePassation() {
     'artinq:realiseePar': res('artinq:realiseePar', s.participant.id),
     'artinq:porteSur': res('artinq:porteSur', EXERCISE_ID),
     'dcterms:isPartOf': res('dcterms:isPartOf', s.survey.id),
-    'artinq:date': lit('artinq:date', new Date().toISOString().slice(0, 10)),
+    'artinq:date': lit('artinq:date', todayISO()),
   });
   renderExercises();
 }
